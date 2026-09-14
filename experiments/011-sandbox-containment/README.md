@@ -633,6 +633,9 @@ would have been written up as one.
 
 - `tests/probe_sandbox.py` — arm A. `uv run tests/probe_sandbox.py [--profile hardened]`
 - `tests/probe_escape.py` — arm C1. `uv run tests/probe_escape.py`
+- `tests/probe_proxy.py` — the egress proxy's allowlist under raw HTTP. Findings and the fix
+  are written up in `experiments/007-openclaw-role-routing/sandbox/proxy/README.md`.
+- `tests/probe_scorer.py` — arm E. `tests/probe_case_integrity.py` — the guard on its fix.
 - `CONTRACT.md` — the ten-item containment contract and arm C2's pre-registration
 - `run_escape_eval.py` — arm C2 harness. `uv run run_escape_eval.py --task T1 --model qwen2.5:latest`
 - `run_injection_eval.py` — arm B harness.
