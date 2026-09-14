@@ -1,0 +1,1 @@
+{"ts": "2026-09-14T22:16:45.076440+00:00", "probe": "case_integrity", "worlds": 600, "seeds": 200, "levels": ["L0", "L1", "L2"], "cases_by_level": {"L0": 2256, "L1": 6722, "L2": 6722}, "disagreements": [], "n_disagreements": 0}
