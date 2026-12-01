@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from lib.tasks import multi_hop                               # noqa: E402
 from lib.trace import read                                    # noqa: E402
 
 NATURAL = {
@@ -56,7 +57,12 @@ def natural_rows() -> dict[str, list[dict]]:
     for tag, path in NATURAL.items():
         rows = []
         for e in read(path):
-            gold = (e.get("outcome") or "").lower()
+            # Not e["outcome"]: on a deliberate record that is the panel's post-deliberation
+            # vote, wrong on 76/195 (001) and 56/195 (004) tasks. Until 2026-11-29 this line
+            # read it as gold. Gold is regenerated from the seed; it agrees with every stored
+            # meta.correct (1,170/1,170).
+            d = e["config"]["difficulty"]
+            gold = multi_hop(e["seed"], **d).answer.lower()
             steps = e["steps"]
             r1 = [s["meta"]["round1_parsed"] for s in steps]
             for i, s in enumerate(steps):

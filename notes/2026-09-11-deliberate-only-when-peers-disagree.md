@@ -1,5 +1,11 @@
 # Deliberate only when your peers disagree with you
 
+> **Retracted 2026-11-29.** This note's numbers come from a scoring bug in 010 (gold read from
+> the panel's post-deliberation vote). Against true gold the gate beats always-deliberate by
+> +0.043 pooled, +0.009 on the 001 hold-out, +0.020 over a free round-one vote, and
+> P(wrong | all peers agree) is 0.148. The rule is not established. See
+> `experiments/010-gating/README.md` for the corrected table. Text below is superseded.
+
 **2026-09-11, from 010.** No new model calls: 1,170 measured instances recovered from
 `001_deliberate` and `004_deliberate`, where three qwen2.5 agents exchanged round-one answers
 and revised. For any agent its peers are the other two agents' round-one answers, and peer

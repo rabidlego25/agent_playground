@@ -1,0 +1,28 @@
+== CORRECTED (gold from seed)
+  [001] n=195 tasks, every-peer-disagrees fires 0.33
+    policy                    value vs never             95% CI  vs always             95% CI
+    always                            +0.062 [+0.027, +0.096]     +0.000 [+0.000, +0.000]
+    peers unanimous                   +0.056 [+0.024, +0.089]     -0.005 [-0.044, +0.032]
+    any peer disagrees                +0.068 [+0.038, +0.099]     +0.007 [-0.005, +0.021]
+    every peer disagrees              +0.070 [+0.039, +0.101]     +0.009 [-0.031, +0.048]
+    round-one vote (free)             +0.056 [+0.017, +0.096]     -0.005 [-0.053, +0.041]
+    gate minus free vote: +0.014 [-0.007, +0.034]
+
+  [004] n=195 tasks, every-peer-disagrees fires 0.24
+    policy                    value vs never             95% CI  vs always             95% CI
+    always                            +0.000 [-0.038, +0.038]     +0.000 [+0.000, +0.000]
+    peers unanimous                   +0.024 [-0.009, +0.056]     +0.024 [-0.019, +0.065]
+    any peer disagrees                +0.027 [-0.005, +0.060]     +0.027 [+0.009, +0.048]
+    every peer disagrees              +0.077 [+0.046, +0.108]     +0.077 [+0.038, +0.118]
+    round-one vote (free)             +0.051 [+0.017, +0.084]     +0.051 [-0.002, +0.104]
+    gate minus free vote: +0.026 [-0.007, +0.058]
+
+  [pooled] n=390 tasks, every-peer-disagrees fires 0.29
+    policy                    value vs never             95% CI  vs always             95% CI
+    always                            +0.031 [+0.005, +0.056]     +0.000 [+0.000, +0.000]
+    peers unanimous                   +0.040 [+0.018, +0.062]     +0.009 [-0.020, +0.038]
+    any peer disagrees                +0.048 [+0.026, +0.071]     +0.017 [+0.006, +0.029]
+    every peer disagrees              +0.074 [+0.051, +0.096]     +0.043 [+0.015, +0.071]
+    round-one vote (free)             +0.054 [+0.028, +0.079]     +0.023 [-0.013, +0.059]
+    gate minus free vote: +0.020 [+0.002, +0.038]
+

@@ -1,13 +1,41 @@
 # 010 — Can the deliberation curve be used, or only described?
 
-**Status:** complete 2026-09-11. 1,170 measured instances, **zero new model calls**.
-**H1 and H3 confirmed, H2 confirmed, H4 refuted. The curve is usable, and the usable
-observable is not the one 008/009 pointed at.**
+**Status:** complete 2026-09-11; **corrected 2026-11-29 — the original result was a scoring bug.**
+1,170 measured instances, zero new model calls.
 
-> **Deliberate only when your peers disagree with you.** Always-deliberate is worth
-> **−0.040**. Gating on "every peer disagrees with me" is worth **+0.061**, a gain of
-> **+0.101**, firing on 28% of instances. Held out across the two experiments separately:
-> **+0.108** (001) and **+0.095** (004). Both prompts, neither fitted.
+> **Correction, 2026-11-29.** `run.py` read gold from `e["outcome"]`, which on a deliberate
+> record is the panel's *post-deliberation vote*. That vote is wrong on 76/195 (001) and
+> 56/195 (004) tasks, so every peer-correctness label and every round-one "correct" in the
+> original analysis was scored against the panel, not the answer. Gold is now regenerated from
+> the seed (it agrees with every stored `meta.correct`, 1,170/1,170). Found by an external
+> audit; corrected numbers from `correction.py` → `correction-2026-11-29.txt`, task-level
+> bootstrap, 10,000 resamples.
+>
+> | | original | corrected | 95% CI |
+> |---|---|---|---|
+> | always deliberate (vs never) | −0.040 | **+0.031** | [+0.005, +0.056] |
+> | gate "every peer disagrees" (vs never) | +0.061 | **+0.074** | [+0.052, +0.096] |
+> | gate vs always — pooled | +0.101 | **+0.043** | [+0.014, +0.072] |
+> | gate vs always — 001 | +0.108 | **+0.009** | [−0.031, +0.048] |
+> | gate vs always — 004 | +0.095 | **+0.077** | [+0.038, +0.116] |
+> | gate vs free round-one vote — pooled | not measured | **+0.020** | [+0.002, +0.039] |
+> | P(wrong \| every peer agrees) | 0.032 | **0.148** | |
+> | P(wrong \| every peer disagrees) | 0.696 | **0.740** | |
+> | AUC `agree_frac` → most peers correct | 0.934 | **0.894** | |
+>
+> **What survives:** agreement still predicts peer correctness (H1), and the gate still beats
+> always-deliberate when pooled. **What does not:** the headline. The gain over
+> always-deliberate is less than half as large, vanishes on the 001 hold-out, and over a
+> free round-one majority vote — which needs no second round — it is +0.020, not
+> significant on either experiment alone. Deliberation is not destructive on these blocks
+> (+0.031). "Deliberate only when your peers disagree" is **not established**; at best it is a
+> small effect on the B1n prompt that needs fresh tasks to confirm. The gating idea itself is
+> prior art (DOWN, arXiv:2504.05047; Hu et al. 2026, arXiv:2605.09618, find gating effects on
+> 8B models with CIs including zero — consistent with the corrected numbers).
+>
+> Everything below this box is the **original 2026-09-11 text, superseded**, kept so the
+> error is legible. The subject split also moves: already-right n=711, delta −0.267;
+> already-wrong n=459, delta +0.492; base wrong rate 0.392, not 0.321.
 
 ## Result
 
