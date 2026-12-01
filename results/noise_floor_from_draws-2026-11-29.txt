@@ -1,0 +1,14 @@
+== B1n prompt (004_samples 7 + 006_samples_ext 8 = 15 draws): n=195 tasks, k=15 runs
+   per-run acc: mean 0.692, min 0.646, max 0.733
+   run-to-run SD (empirical) 0.0222   (binomial-within-task prediction 0.0281)
+   SD of a same-task A/B gap  0.0314  -> 2-sigma detectable gap 0.063
+   largest pairwise gap over 105 pairs: 0.087; median 0.021
+   task-set 95% interval on accuracy: [0.658, 0.726] (half-width 0.034)
+
+== bare prompt (001_samples): n=195 tasks, k=7 runs
+   per-run acc: mean 0.522, min 0.492, max 0.549
+   run-to-run SD (empirical) 0.0200   (binomial-within-task prediction 0.0291)
+   SD of a same-task A/B gap  0.0282  -> 2-sigma detectable gap 0.056
+   largest pairwise gap over 21 pairs: 0.056; median 0.021
+   task-set 95% interval on accuracy: [0.482, 0.563] (half-width 0.041)
+

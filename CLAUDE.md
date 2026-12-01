@@ -28,6 +28,24 @@ about how agents perform best in workflows. Not a product. Started 2026-08-29.
   `probe_name_scramble.jsonl` (120), `probe_order_sensitivity.jsonl` (120). These are pre-fix and
   their accuracies are not comparable to anything run after. Signature: post-fix `multi_hop`
   records carry an `above` key in `config.difficulty`; pre-fix records do not.
+- **The noise floor is 0.031 SD on an A/B gap, not "0.050".** The 0.050 cited by 001–010 came
+  from `probe_variance_floor.jsonl` — pre-fix, depth 3, n=60, and a single max-gap rather than a
+  standard error. Rebuilt 2026-11-29 from 15 post-fix draws × 195 tasks
+  (`tests/noise_floor_from_draws.py` → `results/noise_floor_from_draws-2026-11-29.txt`):
+  run-to-run SD **0.022** (B1n) / **0.020** (bare); SD of a same-task A/B gap **0.031**, so a
+  2σ unpaired gap is **0.063**. 0.050 was ~20% too lenient. Prefer a paired task-level
+  bootstrap CI over any fixed floor.
+- **Never score against `outcome`.** On aggregate records (vote, deliberate) it is the system's
+  answer, not gold. Regenerate gold from `seed` + `config.difficulty`. This is how 010 was wrong
+  for 11 weeks (corrected 2026-11-29).
+- **Search prior work before pre-registering.** Every experiment README gets a `## Prior work`
+  section, written before the hypotheses, citing what is already published on the question.
+  The 2026-11-29 audit found 001–010 largely re-derive 2023–26 multi-agent-debate results
+  (arXiv:2310.01798, 2502.08788, 2502.00674, 2407.21787, 2509.05396, 2504.05047, 2605.09618).
+  An experiment that only replicates should say so and justify itself as a replication.
+- **Confirm post-hoc rules on fresh seeds.** Seeds 5000–5194 have been reused by every
+  experiment since 001 and every rule found by inspection was found on them. Held-out
+  confirmation seeds are `9000–9399` (locked 2026-11-29, unused); do not explore on them.
 
 ## Constraints
 
@@ -39,6 +57,15 @@ about how agents perform best in workflows. Not a product. Started 2026-08-29.
   (measured 2026-09-21). No result before that date was affected: the largest local prompt on
   file is 1,307 tokens. Any experiment that varies or depends on context **must** pass `num_ctx`
   through `lib.models.Ollama` and record it in `config`.
+- **ollama is 0.40.19 since 2026-11-30** (upgraded from 0.30.10). Default context is still
+  4096. Speed for qwen2.5 is unchanged, but **temperature-0 outputs changed for identical
+  prompt + seed**, so pre-upgrade traces replay from stored text but cannot be re-run
+  bit-for-bit; traces now record `env.ollama`. Over-long prompts were silently truncated (to
+  num_ctx−1 on 0.30.10, ~num_ctx/2 on 0.40.19); `lib.models.Ollama` now sends
+  `truncate: false`, so overflow is an error. graphwalks prompts run 1.3 chars/token (hex
+  node IDs) — up to 11,243 tokens — so that family needs `num_ctx=16384`.
+- **Efficiency benchmarking lives in `../llm-efficiency`** (created 2026-11-30): speed,
+  memory and KLD per model × quant × runtime. Agent-task quality under compression stays here.
 - **The practical context ceiling is ~32k, set by memory, not by the model card.** llama3.1's KV
   cache measured 128 KiB/token, so its 131k window extrapolates to ~16 GiB on a 16 GB machine.
   qwen2.5 at `num_ctx=32768` is 6.4 GB resident vs 5.3 GB at 4096, allocated at load. Reserving a
