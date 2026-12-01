@@ -43,6 +43,24 @@ def _git_commit() -> str | None:
         return None
 
 
+_OLLAMA_VERSION: str | None = None
+
+
+def _ollama_version() -> str | None:
+    """Server version, cached per process. Added 2026-11-30: 0.30.10 -> 0.40.19 changed
+    temperature-0 outputs for identical prompt+seed, so a trace is only re-runnable against
+    the version that produced it (replay from stored text is unaffected)."""
+    global _OLLAMA_VERSION
+    if _OLLAMA_VERSION is None:
+        try:
+            import urllib.request
+            with urllib.request.urlopen("http://127.0.0.1:11434/api/version", timeout=3) as r:
+                _OLLAMA_VERSION = json.load(r).get("version", "unknown")
+        except (OSError, ValueError):
+            _OLLAMA_VERSION = "unreachable"
+    return _OLLAMA_VERSION
+
+
 @dataclass
 class Step:
     """One agent action and what came back. `state_before` is whatever the agent could
@@ -78,7 +96,8 @@ class Episode:
     ended_at: float | None = None
     env: dict[str, Any] = field(
         default_factory=lambda: {"python": platform.python_version(),
-                                 "platform": platform.platform()}
+                                 "platform": platform.platform(),
+                                 "ollama": _ollama_version()}
     )
 
     def step(self, **kwargs: Any) -> Step:

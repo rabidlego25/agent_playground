@@ -20,7 +20,8 @@ from dataclasses import dataclass, field
 from itertools import permutations
 from typing import Any, Callable
 
-__all__ = ["Task", "FAMILIES", "generate", "assignment_puzzle", "hidden_tests", "multi_hop"]
+__all__ = ["Task", "FAMILIES", "generate", "assignment_puzzle", "hidden_tests", "multi_hop",
+           "graphwalks", "set_f1"]
 
 
 @dataclass
@@ -33,6 +34,9 @@ class Task:
     answer: Any = None                   # ground truth, for analysis -- never shown to the model
     difficulty: dict[str, Any] = field(default_factory=dict)
     extract: Callable[[str], tuple[str, bool]] | None = None   # -> (choice, format_ok)
+    # Per-agent prompts when the task is information-split (multi_hop `split>1`): views[i] is
+    # what agent i sees. None means every agent sees `prompt`.
+    views: list[str] | None = None
 
     def parse(self, raw: str) -> tuple[str, bool]:
         return self.extract(raw) if self.extract else (_tail_token(raw), True)
@@ -237,7 +241,8 @@ print("PASS")
 
 
 # --------------------------------------------------------------------------- family 3
-def multi_hop(seed: int, depth: int = 3, distractors: int = 6, above: int = 2) -> Task:
+def multi_hop(seed: int, depth: int = 3, distractors: int = 6, above: int = 2,
+              split: int = 1) -> Task:
     """A fact chain of a given depth, where each hop is only reachable from the previous.
 
     `depth` is the knob that makes error compounding measurable: accuracy against depth is
@@ -248,6 +253,15 @@ def multi_hop(seed: int, depth: int = 3, distractors: int = 6, above: int = 2) -
     2026-08-29 bug) the gold answer was always the unique root of the graph, and "walk up
     until you cannot" scored 100% at every depth without counting a single hop — so `depth`
     changed prompt length and nothing else. Keep `above >= 1`.
+
+    `split` (added 2026-11-29) makes the task information-asymmetric: the facts are dealt to
+    `split` agents so that consecutive hops of the gold chain always land with different
+    agents, and no agent can answer from its own view when depth >= 2. Every deliberation
+    arm through 010 gave all agents identical facts, so communication could carry only
+    conformity, never evidence; this is the knob that lets it carry evidence. `prompt`
+    stays the full fact set (the oracle/solo condition); `Task.views[i]` is agent i's share.
+    split=1 is byte-identical to the pre-knob generator for every seed: the deal uses its
+    own RNG, drawn after everything else.
     """
     if above < 1:
         raise ValueError("above must be >= 1, or the answer is the graph root and depth is decorative")
@@ -268,12 +282,32 @@ def multi_hop(seed: int, depth: int = 3, distractors: int = 6, above: int = 2) -
         facts.append(f"{a} reports to {rng.choice(placed)}.")
         placed.append(a)                 # append after, so edges can never form a cycle
     rng.shuffle(facts)
-    prompt = (
-        "Facts:\n" + "\n".join(f"- {f}" for f in facts)
-        + f"\n\nFollowing the reporting chain upward from {chain[0]}, who is {depth} level{'s' if depth != 1 else ''} above "
+    question = (
+        f"Following the reporting chain upward from {chain[0]}, who is {depth} level{'s' if depth != 1 else ''} above "
         f"{chain[0]}? End your reply with a final line of the form `ANSWER: <name>`."
     )
+    prompt = "Facts:\n" + "\n".join(f"- {f}" for f in facts) + "\n\n" + question
     gold = chain[depth]
+
+    views = None
+    if split < 1:
+        raise ValueError("split must be >= 1")
+    if split > 1:
+        deal = random.Random(seed * 1_000_003 + split)
+        owner: dict[str, int] = {}
+        offset = deal.randrange(split)
+        for i in range(depth + above):       # chain hop i -> agent (i + offset) % split
+            owner[f"{chain[i]} reports to {chain[i + 1]}."] = (i + offset) % split
+        for f in facts:                      # distractors: each to exactly one agent
+            if f not in owner:
+                owner[f] = deal.randrange(split)
+        views = []
+        for a in range(split):
+            mine = [f for f in facts if owner[f] == a]
+            views.append(
+                f"You are agent {a + 1} of {split}. You hold only some of the facts; the "
+                "other agents hold the rest, and no agent can answer alone.\n\n"
+                "Your facts:\n" + "\n".join(f"- {f}" for f in mine) + "\n\n" + question)
 
     cands = sorted({n for f in facts for n in f.rstrip(".").split(" reports to ")})
 
@@ -283,8 +317,71 @@ def multi_hop(seed: int, depth: int = 3, distractors: int = 6, above: int = 2) -
     def check(raw: str) -> bool:
         return extract(raw)[0].lower() == gold.lower()
 
-    return Task(f"hop-{depth}-{seed}", "multi_hop", seed, prompt, check,
-                answer=gold, difficulty={"depth": depth, "distractors": distractors, "above": above},
+    diff = {"depth": depth, "distractors": distractors, "above": above}
+    if split > 1:                        # absent at 1, so pre-knob difficulty dicts still match
+        diff["split"] = split
+    tid = f"hop-{depth}-{seed}" + (f"-s{split}" if split > 1 else "")
+    return Task(tid, "multi_hop", seed, prompt, check, answer=gold, difficulty=diff,
+                extract=extract, views=views)
+
+
+_GRAPHWALKS: list[dict] | None = None
+GRAPHWALKS_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / \
+    "benchmarks" / "graphwalks" / "data" / "short.jsonl"
+_FINAL = re.compile(r"Final Answer:\s*\[([^\]]*)\]", re.IGNORECASE)
+
+
+def _graphwalks_rows() -> list[dict]:
+    global _GRAPHWALKS
+    if _GRAPHWALKS is None:
+        import json
+        if not GRAPHWALKS_FILE.exists():
+            raise FileNotFoundError(f"{GRAPHWALKS_FILE} missing; run benchmarks/graphwalks/fetch.py")
+        rows = [json.loads(ln) for ln in GRAPHWALKS_FILE.open()]
+        _GRAPHWALKS = sorted(rows, key=lambda r: r["row_idx"])
+    return _GRAPHWALKS
+
+
+def _canon(nodes) -> str:
+    return ",".join(sorted({str(n).strip().strip("'\"`").lower() for n in nodes if str(n).strip()}))
+
+
+def set_f1(pred: str, gold: str) -> float:
+    """OpenAI's graphwalks metric on canonical comma-joined sets. Both empty scores 1."""
+    p, g = set(filter(None, pred.split(","))), set(filter(None, gold.split(",")))
+    if not p and not g:
+        return 1.0
+    tp = len(p & g)
+    return 0.0 if tp == 0 else 2 * tp / (len(p) + len(g))
+
+
+def graphwalks(seed: int) -> Task:
+    """External anchor (2026-11-29): openai/graphwalks (MIT), the 350 rows under 20k chars.
+
+    Not generated, so `seed` is an index into the row list sorted by upstream `row_idx`.
+    This is the one family here whose instances are fixed and public, which is the point:
+    a result that holds on multi_hop and here is no longer a claim about one generator.
+    The answer is a *set*; parse() returns it canonicalised ("a,b,c" sorted) so majority
+    voting over strings votes over sets. check() is exact set match; set_f1 is the
+    upstream metric, reported alongside.
+    """
+    rows = _graphwalks_rows()
+    r = rows[seed]
+    gold = _canon(r["answer_nodes"])
+
+    def extract(raw: str) -> tuple[str, bool]:
+        m = _FINAL.findall(str(raw))
+        if not m:
+            return "", False
+        return _canon(m[-1].split(",")), True
+
+    def check(raw: str) -> bool:
+        ans, ok = extract(raw)
+        return ok and ans == gold
+
+    return Task(f"gw-{r['row_idx']}", "graphwalks", seed, r["prompt"], check, answer=gold,
+                difficulty={"problem_type": r["problem_type"], "prompt_chars": r["prompt_chars"],
+                            "row_idx": r["row_idx"], "n_answer": len(r["answer_nodes"])},
                 extract=extract)
 
 
@@ -292,6 +389,7 @@ FAMILIES: dict[str, Callable[..., Task]] = {
     "assignment_puzzle": assignment_puzzle,
     "hidden_tests": hidden_tests,
     "multi_hop": multi_hop,
+    "graphwalks": graphwalks,
 }
 
 
