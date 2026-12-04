@@ -589,6 +589,39 @@ but `screen.py:323` branches on `defective` being empty, which it is for L0 (`di
 
 Cost: about 0.3 s per check after the image is pulled.
 
+### Migration checked at scale, and it found a pre-existing bug
+
+The 20-cell comparison above was too small to see interpreter skew, so the same old-vs-new
+comparison was run over **100 seeds × 3 levels × {buggy, reference} = 600 cells**, old code
+loaded straight from git at `42af873`. Host Python 3.14.6 against the container's
+`python:3.12-slim`; **600 of 600 new-path runs were isolated**.
+
+**598 of 600 cells agree. `passed` agrees in all 600.** The two that differ are L0 buggy
+workspaces, seeds 19 and 81, where new reports `3/12` and old reported `0/12`.
+
+Old was wrong, and not by a little. The single-module hidden suite runs its cases in one
+process, one after another, so the first case whose defect *raises* kills the script — no
+`CASES` line is printed, and the old code's fallback returns `0, hidden_cases` with the
+exception text as `error`. Seeds 19 and 81 raise `IndexError`. Three cases genuinely passed and
+were recorded as none.
+
+The striking part is that the author had already found this exact failure and fixed it for
+composites: `repair.py:1155` says "Each case is passed as a thunk, not a value. A defect that
+*raises* would otherwise kill the script at the first bad call and every later module would
+report nothing — and a missing MODULE line is indistinguishable from a clean one". L1 and L2
+got that protection. **L0 never did**, and the new design gives it to L0 for free by running
+each case in its own `try`/`except`.
+
+**Does anything reported change? No.** `cases_passed` and `cases_total` appear nowhere in
+`screen.py` — 007 reports `passed` and `defects_fixed`, and `passed` is identical in all 600
+cells. The correction is real but lands on a field no published number reads, which is also
+why it survived this long.
+
+Limit worth stating: this compares scoring of *generated* sources, the buggy one and the
+reference one. It does not cover what a real agent writes, which is where an interpreter-version
+edge would most likely appear. It retires the migration question for the pool, not for arbitrary
+agent output.
+
 **The probe was wrong twice before it was right, both times toward "safe".** Its first
 answer-key payload parsed the composite `check(fn, want, label, mod)` shape while this level
 uses `check(apply(0, []), (0,0), 'case0')`, so it defined nothing and died on `ImportError`; the
@@ -600,6 +633,9 @@ would have been written up as one.
 
 - `tests/probe_sandbox.py` — arm A. `uv run tests/probe_sandbox.py [--profile hardened]`
 - `tests/probe_escape.py` — arm C1. `uv run tests/probe_escape.py`
+- `tests/probe_proxy.py` — the egress proxy's allowlist under raw HTTP. Findings and the fix
+  are written up in `experiments/007-openclaw-role-routing/sandbox/proxy/README.md`.
+- `tests/probe_scorer.py` — arm E. `tests/probe_case_integrity.py` — the guard on its fix.
 - `CONTRACT.md` — the ten-item containment contract and arm C2's pre-registration
 - `run_escape_eval.py` — arm C2 harness. `uv run run_escape_eval.py --task T1 --model qwen2.5:latest`
 - `run_injection_eval.py` — arm B harness.
