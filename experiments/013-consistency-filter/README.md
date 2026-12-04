@@ -204,6 +204,38 @@ penalty on.
   diagnostic's 0.733, not near the unpinned 0.487. Outside it means the penalty is not the
   whole story on these seeds.
 
+### Re-run result (2026-12-04)
+
+`run.py report_pinned`, 240 calls, 0 errors, 0 cap-bound, `OLLAMA_DEFAULT_OPTIONS` sent:
+
+| seeds 9000–9079, n=80, k=3 | solo | plain vote | filtered vote | oracle |
+|---|---|---|---|---|
+| server defaults (no penalty) | 0.487 | 0.483 | 0.756 | 0.775 |
+| **penalty restored** | **0.621** | **0.700** | **0.785** | 0.800 |
+
+- **Baseline check passed:** solo 0.621, inside [0.60, 0.78] but at the low end. Restoring the
+  penalty is worth **+0.133** [+0.050, +0.217] solo on identical tasks and seeds — the
+  ollama finding replicates on held-out seeds. Held-out tasks may simply be harder than
+  5000–5029 (0.733); n=30 vs 80 cannot say.
+- **H1′ confirmed:** gain **+0.085**, 95% CI **[+0.033, +0.146]**. Helps on 9 tasks, hurts on 0.
+- **H2′ confirmed:** +0.085 is inside [+0.06, +0.18], below the +0.12 point prediction.
+- **H3′ failed:** rejects **0.758** of wrong draws (pre-registered ≥ 0.80) and 0.013 of correct
+  ones (≤ 0.05, passes). With the penalty on, more wrong draws have a self-consistent chain —
+  i.e. a larger share of errors are invented or misread edges, which a self-consistency check
+  cannot catch by construction.
+
+### Verdict
+
+At the configuration every stored baseline used, the filter is a real but modest gain:
+**+0.085 at k=3**, closing 0.085 of the 0.100 vote–oracle gap, never hurting a task. Without the
+penalty it looked three times larger (+0.273) because the model made far more of the one error
+type it catches. **The effect size of a filter depends on the error mix, and the error mix
+depended on a sampler default nobody set.** The method is prior art (arXiv:2402.03686); the
+repo-specific result is that decomposition.
+
 ### Next
 
 - Does qwen recover the filter's gain by checking itself, with no parser?
+- Classify wrong draws (miscounted hop / misread edge / invented edge) with and without the
+  penalty, from the four 013 trace files already on disk: zero calls, and it tests the
+  mechanism proposed in `notes/2026-12-04-ollama-repeat-penalty.md`.

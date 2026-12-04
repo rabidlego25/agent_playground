@@ -16,6 +16,7 @@ temperature 0.7, it cost qwen2.5 **−0.156** solo accuracy, 95% CI [−0.278, �
 | temp 0, `repeat_penalty 1.0` | 10 prompts | 0/10 identical |
 | temp 0, `repeat_penalty 1.1, repeat_last_n 64` | 10 prompts | **9/10 identical** |
 | temp 0.7 solo, those options pinned | 30 tasks × 3 | **0.733** vs stored 0.689 (+0.044, CI [−0.056, +0.144]) |
+| held-out 9000–9079, pinned vs server defaults | 80 tasks × 3 | **0.621 vs 0.487 (+0.133, CI [+0.050, +0.217])** |
 
 Greedy output changing ruled out top_k/top_p, which cannot move an argmax. The repeat penalty
 acts on logits before the argmax, so it can. Adding `top_k 40, top_p 0.9` changed nothing at
