@@ -67,8 +67,14 @@ class Ollama(Backend):
     name = "ollama"
 
     def __init__(self, model: str, url: str = OLLAMA_URL,
-                 num_ctx: int | None = None, timeout: int = DEFAULT_TIMEOUT):
+                 num_ctx: int | None = None, timeout: int = DEFAULT_TIMEOUT,
+                 options: dict[str, Any] | None = None):
         self.model, self.url = model, url
+        # Extra ollama sampler options (repeat_penalty, top_k, ...), sent on every call and
+        # overridden by complete()'s own temperature/num_predict/seed. None sends nothing, so
+        # the server's defaults apply -- which changed across the 2026-11-30 upgrade (013).
+        # An experiment that sets this must record it in `config`.
+        self.options = dict(options or {})
         # `num_ctx` is None by default so nothing that ran before this parameter existed
         # changes behaviour. Left unset, ollama serves its own default -- 4096 on 0.30.10,
         # measured 2026-09-21, regardless of the model card: llama3.1 advertises 131072 and
@@ -95,7 +101,8 @@ class Ollama(Backend):
 
     def complete(self, prompt, *, system=None, temperature=0.7, max_tokens=1024,
                  seed=None) -> Completion:
-        opts: dict[str, Any] = {"temperature": temperature, "num_predict": max_tokens}
+        opts: dict[str, Any] = {**self.options, "temperature": temperature,
+                                "num_predict": max_tokens}
         if self.num_ctx is not None:
             opts["num_ctx"] = self.num_ctx
         if seed is not None:

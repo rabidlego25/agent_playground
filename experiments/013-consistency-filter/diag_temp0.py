@@ -80,5 +80,47 @@ def report() -> None:
     print(f"  mean tokens_out {sum(to) / len(to):.0f} -> {sum(tn) / len(tn):.0f}")
 
 
+# Variant phase: greedy text identity under pinned options. repeat_penalty acts on logits
+# before argmax, so unlike top_k/top_p it can change temperature-0 output. Identity with the
+# stored text is a sharper signal than accuracy. First 10 stored prompts per variant.
+VARIANTS = {
+    "pinned-classic": {"repeat_penalty": 1.1, "repeat_last_n": 64},
+    "no-penalty": {"repeat_penalty": 1.0},
+    "classic+topk": {"repeat_penalty": 1.1, "repeat_last_n": 64, "top_k": 40, "top_p": 0.9},
+}
+NV = 10
+
+
+def variants() -> None:
+    from lib.models import Ollama
+    old = stored()
+    w = TraceWriter(f"{STEM}_opts", results_dir=RUNS)
+    for name, opts in VARIANTS.items():
+        b = Ollama("qwen2.5", options=opts)
+        for seed, r in sorted(old.items())[:NV]:
+            t = generate("multi_hop", seed, **r["config"]["difficulty"])
+            ep = Episode(task_id=t.task_id, seed=seed,
+                         config={"experiment": "013", "phase": "diag_temp0_opts",
+                                 "model": MODEL, "variant": name, "options": opts,
+                                 "temperature": 0.0, "max_tokens": MAX_TOK,
+                                 "difficulty": t.difficulty, "post_hoc": True})
+            c = b.complete(t.prompt, temperature=0.0, max_tokens=MAX_TOK, seed=seed)
+            parsed, fmt_ok = t.parse(c.text)
+            ep.step(state_before=t.prompt, action=c.text, tokens_in=c.tokens_in,
+                    tokens_out=c.tokens_out, latency_ms=c.latency_ms,
+                    meta={"parsed": parsed, "format_ok": fmt_ok, "error": c.error})
+            ep.finish()
+            w.write(ep)
+    new = {r["seed"]: r for r in read(RUNS / f"{STEM}.jsonl")}
+    rows = [("server default", [new[s] for s, _ in sorted(old.items())[:NV]])]
+    recs = list(read(RUNS / f"{STEM}_opts.jsonl"))
+    rows += [(n, [r for r in recs if r["config"]["variant"] == n]) for n in VARIANTS]
+    for name, rs in rows:
+        same = sum(r["steps"][0]["action"] == old[r["seed"]]["steps"][0]["action"] for r in rs)
+        pre = sum(r["steps"][0]["action"][:200] == old[r["seed"]]["steps"][0]["action"][:200]
+                  for r in rs)
+        print(f"  {name:<16} identical {same}/{len(rs)}  same first 200 chars {pre}/{len(rs)}")
+
+
 if __name__ == "__main__":
-    {"run": run, "report": report}[sys.argv[1]]()
+    {"run": run, "report": report, "variants": variants}[sys.argv[1]]()
