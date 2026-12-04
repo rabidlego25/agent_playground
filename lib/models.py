@@ -61,6 +61,17 @@ class Backend:
         raise NotImplementedError
 
 
+# ollama 0.30.10's effective defaults, pinned 2026-12-04. 0.40.19 (installed 2026-11-30) dropped
+# the 1.1 repeat penalty, which cost qwen2.5 -0.156 on multi_hop depth 4 at temperature 0.7;
+# sending these restores it (+0.044 [-0.056, +0.144] vs stored, n=30) and keeps new runs
+# comparable with every stored local baseline. top_k/top_p are the classic values and were sent
+# in the validating run; whether 0.40.19 changed them as well is untested.
+# See notes/2026-12-04-ollama-repeat-penalty.md. Recorded in every trace's env.
+OLLAMA_DEFAULT_OPTIONS: dict[str, Any] = {
+    "repeat_penalty": 1.1, "repeat_last_n": 64, "top_k": 40, "top_p": 0.9,
+}
+
+
 class Ollama(Backend):
     """Local models. Free and unbounded n, which is why arms should be piloted here."""
 
@@ -70,11 +81,10 @@ class Ollama(Backend):
                  num_ctx: int | None = None, timeout: int = DEFAULT_TIMEOUT,
                  options: dict[str, Any] | None = None):
         self.model, self.url = model, url
-        # Extra ollama sampler options (repeat_penalty, top_k, ...), sent on every call and
-        # overridden by complete()'s own temperature/num_predict/seed. None sends nothing, so
-        # the server's defaults apply -- which changed across the 2026-11-30 upgrade (013).
-        # An experiment that sets this must record it in `config`.
-        self.options = dict(options or {})
+        # Sampler options sent on every call, overridden by complete()'s own
+        # temperature/num_predict/seed. None means OLLAMA_DEFAULT_OPTIONS; pass {} to get the
+        # server's own defaults. An experiment that passes anything else records it in `config`.
+        self.options = dict(OLLAMA_DEFAULT_OPTIONS if options is None else options)
         # `num_ctx` is None by default so nothing that ran before this parameter existed
         # changes behaviour. Left unset, ollama serves its own default -- 4096 on 0.30.10,
         # measured 2026-09-21, regardless of the model card: llama3.1 advertises 131072 and

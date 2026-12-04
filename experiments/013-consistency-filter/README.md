@@ -187,10 +187,23 @@ baseline used; not run.
 Within this repo, 013 is the only ollama trace written after the upgrade, so no other result
 is affected. `../llm-efficiency` has post-upgrade traces; not checked.
 
+### Re-run with the penalty restored: pre-registration (2026-12-04, before any draw)
+
+Decided 2026-12-04: `lib.models.Ollama` now sends 0.30.10's options by default
+(`OLLAMA_DEFAULT_OPTIONS`). `run.py samples_pinned` re-draws the same held-out tasks and sample
+seeds (9000–9079, k=3, 240 calls) under them; `013_samples.jsonl` is kept as the
+server-defaults run. The filter, tie rule and bootstrap are unchanged.
+
+This gives the original H2 a fair test: its +0.12 prediction came from draws made with the
+penalty on.
+
+- **H1′:** filtered beats plain at k=3, 95% paired CI lower bound > 0.
+- **H2′:** gain **+0.12**, inside **[+0.06, +0.18]** (the original H2, unchanged).
+- **H3′:** rejects ≥ 0.80 of wrong draws and ≤ 0.05 of correct ones.
+- **Baseline check:** solo inside **[0.60, 0.78]**, i.e. near the stored 0.692 and the pinned
+  diagnostic's 0.733, not near the unpinned 0.487. Outside it means the penalty is not the
+  whole story on these seeds.
+
 ### Next
 
-- Decide whether `lib.models.Ollama` should send `repeat_penalty 1.1, repeat_last_n 64` by
-  default, restoring comparability with every stored qwen/llama/mistral baseline. `Ollama(options=...)`
-  exists now (this PR); the default is a project decision, not made here.
-- Re-run the held-out filter with the options pinned (240 calls, ~18 min).
 - Does qwen recover the filter's gain by checking itself, with no parser?

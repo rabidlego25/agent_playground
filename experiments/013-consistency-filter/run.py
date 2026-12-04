@@ -101,10 +101,16 @@ def _done(stem: str) -> set[str]:
     return {e["task_id"] for e in read(f)} if f.exists() else set()
 
 
-def phase_samples() -> None:
-    stem = "013_samples"
+def phase_samples(pinned: bool = False) -> None:
+    """pinned=False reproduces the pre-registered run: server defaults (options={}), which on
+    0.40.19 means no repeat penalty. pinned=True is the 2026-12-04 re-run under lib's
+    OLLAMA_DEFAULT_OPTIONS, the configuration every stored baseline used."""
+    from lib.models import OLLAMA_DEFAULT_OPTIONS, Ollama
+    stem = "013_samples_pinned" if pinned else "013_samples"
+    opts = dict(OLLAMA_DEFAULT_OPTIONS) if pinned else {}
     seen = _done(stem)
-    b = require(MODEL)
+    require(MODEL)
+    b = Ollama("qwen2.5", options=opts)
     w = TraceWriter(stem, results_dir=RUNS)
     todo = [t for t in tasks() if t.task_id not in seen]
     for i, t in enumerate(todo):
@@ -112,7 +118,7 @@ def phase_samples() -> None:
                      config={"experiment": "013", "phase": "samples", "model": MODEL,
                              "k": K, "depth": DEPTH, "temperature": TEMP,
                              "difficulty": t.difficulty, "prompt": "B1n",
-                             "max_tokens": MAX_TOK})
+                             "max_tokens": MAX_TOK, "options": opts})
         prompt = B1N.format(original=t.prompt)
         for j in range(K):
             c = b.complete(prompt, temperature=TEMP, max_tokens=MAX_TOK,
@@ -176,8 +182,8 @@ def phase_stored() -> None:
           f"  correct rejected {c[(True, False)]}/{c[(True, False)] + c[(True, True)]}")
 
 
-def report() -> None:
-    f = RUNS / "013_samples.jsonl"
+def report(stem: str = "013_samples") -> None:
+    f = RUNS / f"{stem}.jsonl"
     recs = list(read(f))
     rows = _rows(recs, K)
     n = len(rows)
@@ -226,7 +232,7 @@ def phase_diag(pinned: bool = False) -> None:
     from lib.models import Ollama
     stem = "013_diag_5000_pinned" if pinned else "013_diag_5000"
     seen = _done(stem)
-    b = Ollama("qwen2.5", options=CLASSIC) if pinned else require(MODEL)
+    b = Ollama("qwen2.5", options=CLASSIC if pinned else {})   # {}: server defaults, as run
     w = TraceWriter(stem, results_dir=RUNS)
     todo = [generate("multi_hop", 5000 + s, depth=DEPTH) for s in range(DIAG_N)]
     todo = [t for t in todo if t.task_id not in seen]
@@ -277,4 +283,6 @@ if __name__ == "__main__":
     {"stored": phase_stored, "samples": phase_samples, "report": report,
      "diag": phase_diag, "diag_report": diag_report,
      "diag_pinned": lambda: phase_diag(pinned=True),
-     "diag_pinned_report": lambda: diag_report("013_diag_5000_pinned")}[sys.argv[1]]()
+     "diag_pinned_report": lambda: diag_report("013_diag_5000_pinned"),
+     "samples_pinned": lambda: phase_samples(pinned=True),
+     "report_pinned": lambda: report("013_samples_pinned")}[sys.argv[1]]()

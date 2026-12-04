@@ -39,7 +39,9 @@ def stored():
 
 def run() -> None:
     old = stored()
-    b = require(MODEL)
+    require(MODEL)
+    from lib.models import Ollama
+    b = Ollama("qwen2.5", options={})   # server defaults, as originally run
     w = TraceWriter(STEM, results_dir=RUNS)
     for i, (seed, r) in enumerate(sorted(old.items())):
         t = generate("multi_hop", seed, **r["config"]["difficulty"])

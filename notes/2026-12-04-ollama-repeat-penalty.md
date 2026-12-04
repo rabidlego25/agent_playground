@@ -49,8 +49,9 @@ Code and traces: `experiments/013-consistency-filter/` — `run.py diag`, `run.p
 
 ## Open
 
-- Should `lib.models.Ollama` send `repeat_penalty 1.1, repeat_last_n 64` by default? It would
-  restore comparability with every stored baseline. Undecided as of 2026-12-04; the
-  `options=` passthrough exists.
+- ~~Should `lib.models.Ollama` send the old options by default?~~ **Decided 2026-12-04: yes.**
+  `OLLAMA_DEFAULT_OPTIONS` (repeat_penalty 1.1, repeat_last_n 64, top_k 40, top_p 0.9) is sent
+  unless an experiment passes `options=`, and every trace records it in
+  `env.ollama_default_options`. Whether 0.40.19 also changed top_k/top_p is untested.
 - Is the penalty's effect specific to chain-listing tasks, or general? A depth sweep (the
   effect should grow with chain length if the mechanism above is right) would say.

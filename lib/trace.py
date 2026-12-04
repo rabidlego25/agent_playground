@@ -46,6 +46,13 @@ def _git_commit() -> str | None:
 _OLLAMA_VERSION: str | None = None
 
 
+def _ollama_default_options() -> dict[str, Any]:
+    """What lib.models.Ollama sends when an experiment passes no options (2026-12-04 on).
+    Absent from traces before that date: those relied on the server's defaults."""
+    from lib.models import OLLAMA_DEFAULT_OPTIONS   # local: models may import trace
+    return dict(OLLAMA_DEFAULT_OPTIONS)
+
+
 def _ollama_version() -> str | None:
     """Server version, cached per process. Added 2026-11-30: 0.30.10 -> 0.40.19 changed
     temperature-0 outputs for identical prompt+seed, so a trace is only re-runnable against
@@ -97,7 +104,8 @@ class Episode:
     env: dict[str, Any] = field(
         default_factory=lambda: {"python": platform.python_version(),
                                  "platform": platform.platform(),
-                                 "ollama": _ollama_version()}
+                                 "ollama": _ollama_version(),
+                                 "ollama_default_options": _ollama_default_options()}
     )
 
     def step(self, **kwargs: Any) -> Step:
