@@ -2,6 +2,12 @@
 
 Schema: `experiments/ASSESS-TEMPLATE.md`. Written for a model with no access to this repo.
 
+> **RETRACTED 2026-11-29. Every number below is wrong.** It was scored against the panel's
+> post-deliberation vote, not gold. Corrected: always-deliberate **+0.031** (not −0.040); the
+> gate adds **+0.043** [+0.014, +0.072] pooled, **+0.009** [−0.031, +0.048] on the 001
+> hold-out, and +0.020 over a free round-one vote. P(wrong | all peers agree) is **0.148**, not
+> 0.032. The claim is not established. Corrected tables: `experiments/010-gating/README.md`.
+
 ## 1. Claim
 
 An agent should revise its answer **only when every peer disagrees with it**; that gate is worth
