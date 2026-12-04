@@ -87,6 +87,60 @@ uv run python experiments/013-consistency-filter/run.py samples   # 240 qwen cal
 uv run python experiments/013-consistency-filter/run.py report
 ```
 
-## Result
+## Result (2026-12-04)
 
-Pending.
+`run.py report`, 240 calls, 0 errors, 0 cap-bound, ollama 0.40.19:
+
+| seeds 9000–9079, n=80, k=3 | solo | plain vote | filtered vote | oracle (any of 3 right) |
+|---|---|---|---|---|
+| held-out | 0.487 | 0.483 | **0.756** | 0.775 |
+
+- **H1 confirmed.** Filtered − plain = **+0.273**, 95% paired task bootstrap CI
+  **[+0.185, +0.367]**. The filter helps on 26 tasks, hurts on 0, ties on 54. It recovers 0.273
+  of the 0.292 gap between vote and oracle.
+- **H2 failed, high.** +0.273 is outside the pre-registered [+0.06, +0.18]. Cause below: the
+  baseline was far weaker than the stored one, so there was more to recover.
+- **H3 confirmed.** Rejects **0.854** of wrong draws and **0.009** of correct ones.
+
+### Post-hoc: the baseline moved because ollama did (not pre-registered)
+
+Held-out solo was 0.487 against 0.692 on the stored 5000-series draws. To separate seeds from
+the 2026-11-30 ollama upgrade, `run.py diag` re-drew 30 stored tasks (5000–5029) with 004's
+exact sample seeds (`seed*10 + 300 + j`, j=0..2): same task, prompt, temperature, cap and seed;
+only ollama differs. 90 calls, added and committed (`6c7f9b9`) before running.
+
+| seeds 5000–5029, n=30, k=3 | solo | plain vote | filtered vote |
+|---|---|---|---|
+| stored, ollama 0.30.10 | 0.689 | 0.700 | 0.933 |
+| re-drawn, ollama 0.40.19 | 0.533 | 0.511 | 0.867 |
+
+Solo change **−0.156**, 95% CI **[−0.278, −0.033]**, paired by task; 0/90 draws textually
+identical. Today's 5000-series solo (0.533) is close to the held-out 0.487, so **the upgrade, not
+the seeds, explains most of the drop.** This is not "the same draw re-sampled" — the sampler
+changed, so seed equality only pairs the tasks.
+
+### What this means
+
+- **The filter holds on fresh seeds and across both ollama versions**: +0.233 stored, +0.356
+  re-drawn on 5000–5029, +0.273 held-out. Its gain scales with how often qwen miscounts, which
+  is what got worse.
+- At k=3 it brings the vote to within 0.019 of the k=3 oracle. **006's selection gap is almost
+  entirely derivation/answer mismatch**, catchable without gold on a task where the chain is
+  checkable. Method is prior art (Sanyal et al. 2024); this is a replication with a parser in
+  place of a learned verifier.
+- **Bigger consequence: qwen2.5 under ollama 0.40.19 is ~0.16 less accurate on B1n multi_hop
+  than every stored qwen baseline in the repo.** No new qwen result is comparable to a stored
+  one without a same-version control. Cause not investigated: candidates are changed default
+  sampling options (top_k/top_p/repeat penalty), the chat template, or the model blob. n=30,
+  one prompt, one task family.
+
+Caveats: `env.python` recorded 3.10.13 (uv's pick), not the 3.14 the earlier runs used —
+irrelevant to model calls, noted for provenance. The parser is specific to `multi_hop` phrasing.
+
+### Next
+
+- Find why the upgrade cost 0.16: diff ollama's effective options between versions
+  (`ollama show qwen2.5 --modelfile`, request defaults) and re-run the 30-task diagnostic with
+  0.30.10's defaults pinned. ~15 min, 90 calls.
+- Does qwen recover the filter's gain by checking itself, with no parser? That is the version
+  of this that generalises beyond checkable tasks.
