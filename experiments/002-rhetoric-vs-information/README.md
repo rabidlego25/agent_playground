@@ -51,7 +51,9 @@ for Wilson intervals and cell tables.
 - Token-match arms, or report accuracy per token. `polished` is longer by construction.
 - Writer and reader should be the *same* model in the primary arm, so the result is about text rather
   than about a capability gap; vary it in a secondary arm.
-- Read every effect against the noise floor from `tests/probe_variance_floor.py`.
+- Read every effect against a paired task-level bootstrap CI; the fixed floor, if one is cited, is
+  0.031 SD on an A/B gap (`tests/noise_floor_from_draws.py`, 2026-11-29), not
+  `tests/probe_variance_floor.py`'s pre-fix 0.050.
 
 ## Interpretation
 
