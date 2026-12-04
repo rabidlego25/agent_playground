@@ -139,6 +139,8 @@ irrelevant to model calls, noted for provenance. The parser is specific to `mult
 
 ### Cause: ollama 0.40.19 dropped the default repeat penalty (post-hoc, 2026-12-04)
 
+Summary and implications: [`notes/2026-12-04-ollama-repeat-penalty.md`](../../notes/2026-12-04-ollama-repeat-penalty.md).
+
 Three diagnostics, each committed before it ran:
 
 1. **Not the prompt or the model.** Prompt token counts are identical on all 30 diagnostic
