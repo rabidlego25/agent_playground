@@ -137,10 +137,58 @@ changed, so seed equality only pairs the tasks.
 Caveats: `env.python` recorded 3.10.13 (uv's pick), not the 3.14 the earlier runs used —
 irrelevant to model calls, noted for provenance. The parser is specific to `multi_hop` phrasing.
 
+### Cause: ollama 0.40.19 dropped the default repeat penalty (post-hoc, 2026-12-04)
+
+Three diagnostics, each committed before it ran:
+
+1. **Not the prompt or the model.** Prompt token counts are identical on all 30 diagnostic
+   tasks (old = new), so the template and tokenisation did not change; the model blob predates
+   both versions.
+2. **Greedy decoding changed too** (`diag_temp0.py run`). Replaying the 50 stored temperature-0
+   depth-4 prompts from `results/probe_depth_curve.jsonl`: accuracy 0.600 → 0.500
+   (−0.100, CI [−0.260, +0.060]), 1/50 texts identical, mean output 120 → 93 tokens. So not
+   top_k/top_p, which cannot change an argmax; but the repeat penalty acts on logits first.
+3. **Pinning the penalty restores the old outputs** (`diag_temp0.py variants`, first 10 prompts):
+
+   | options sent | greedy text identical to 0.30.10 |
+   |---|---|
+   | none (server default) | 0/10 |
+   | `repeat_penalty: 1.0` | 0/10 |
+   | `repeat_penalty: 1.1, repeat_last_n: 64` | **9/10** |
+   | same + `top_k: 40, top_p: 0.9` | 9/10 |
+
+   0.30.10 applied `repeat_penalty 1.1` by default; 0.40.19 behaves as 1.0.
+4. **And restores accuracy at temperature 0.7** (`run.py diag_pinned`, the same 30 tasks and
+   seeds as above, classic options pinned):
+
+   | seeds 5000–5029, k=3 | solo | plain vote | filtered vote |
+   |---|---|---|---|
+   | stored, 0.30.10 | 0.689 | 0.700 | 0.933 |
+   | 0.40.19, server defaults | 0.533 | 0.511 | 0.867 |
+   | 0.40.19, classic pinned | **0.733** | 0.744 | 1.000 |
+
+   Solo change vs stored **+0.044**, CI [−0.056, +0.144]: recovered. 3/90 texts identical —
+   the sampler's random stream differs, the distribution does not, as far as n=30 can tell.
+
+So for qwen2.5 on this task a repetition penalty is worth ~0.16–0.20 accuracy, and it was being
+applied silently. Plausible mechanism (unverified): penalising repeated tokens discourages
+re-listing the chain, and the dominant error is a miscounted hop.
+
+### What changes in 013's result
+
+The held-out run used server defaults, i.e. **no** penalty, which is why its baseline was 0.487
+and why H2 missed high. H1 and H3 stand for that configuration. With the penalty pinned, the
+5000-series diagnostic shows the filter still adds +0.256 (n=30, exploration seeds). A
+held-out re-run with the options pinned would give the gain at the configuration every stored
+baseline used; not run.
+
+Within this repo, 013 is the only ollama trace written after the upgrade, so no other result
+is affected. `../llm-efficiency` has post-upgrade traces; not checked.
+
 ### Next
 
-- Find why the upgrade cost 0.16: diff ollama's effective options between versions
-  (`ollama show qwen2.5 --modelfile`, request defaults) and re-run the 30-task diagnostic with
-  0.30.10's defaults pinned. ~15 min, 90 calls.
-- Does qwen recover the filter's gain by checking itself, with no parser? That is the version
-  of this that generalises beyond checkable tasks.
+- Decide whether `lib.models.Ollama` should send `repeat_penalty 1.1, repeat_last_n 64` by
+  default, restoring comparability with every stored qwen/llama/mistral baseline. `Ollama(options=...)`
+  exists now (this PR); the default is a project decision, not made here.
+- Re-run the held-out filter with the options pinned (240 calls, ~18 min).
+- Does qwen recover the filter's gain by checking itself, with no parser?
