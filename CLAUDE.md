@@ -25,13 +25,14 @@ about how agents perform best in workflows. Not a product. Started 2026-08-29.
   shortcut in `multi_hop` where the gold answer was the graph root, so "walk up until you cannot"
   scored ~1.00 without counting a hop. It quarantined two probes into `results/preshortcutfix/`
   and missed four: `probe_distractor_load.jsonl` (250 rows), `probe_variance_floor.jsonl` (240),
-  `probe_name_scramble.jsonl` (120), `probe_order_sensitivity.jsonl` (120). These are pre-fix and
-  their accuracies are not comparable to anything run after. Signature: post-fix `multi_hop`
-  records carry an `above` key in `config.difficulty`; pre-fix records do not.
+  `probe_name_scramble.jsonl` (120), `probe_order_sensitivity.jsonl` (120), moved there
+  2026-12-04. Everything in that directory is pre-fix; its accuracies are not comparable to
+  anything run after. Re-running a `tests/probe_*.py` starts a fresh post-fix file in
+  `results/`. Signature: post-fix `multi_hop` records carry an `above` key in `config.difficulty`; pre-fix records do not.
 - **The noise floor is 0.031 SD on an A/B gap, not "0.050".** The 0.050 cited by 001–010 came
-  from `probe_variance_floor.jsonl` — pre-fix, depth 3, n=60, and a single max-gap rather than a
-  standard error. Rebuilt 2026-11-29 from 15 post-fix draws × 195 tasks
-  (`tests/noise_floor_from_draws.py` → `results/noise_floor_from_draws-2026-11-29.txt`):
+  from `results/preshortcutfix/probe_variance_floor.jsonl` — pre-fix, depth 3, n=60, and a
+  single max-gap rather than a standard error. Rebuilt 2026-11-29 from 15 post-fix draws ×
+  195 tasks (`tests/noise_floor_from_draws.py` → `results/noise_floor_from_draws-2026-11-29.txt`):
   run-to-run SD **0.022** (B1n) / **0.020** (bare); SD of a same-task A/B gap **0.031**, so a
   2σ unpaired gap is **0.063**. 0.050 was ~20% too lenient. Prefer a paired task-level
   bootstrap CI over any fixed floor.
