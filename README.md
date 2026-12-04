@@ -21,7 +21,7 @@ stated hypothesis and a trace someone else could re-analyze.
 | 007 | Does role-specialised inter-agent routing beat one well-prompted agent, on a tool-using task? | **arm B parked; ladder unrun** | Prediction committed before any run. **Arm B is not a panel**: the add-on ran as one agent, 0 inter-agent messages, delegation fires on research-paper workflows only (6 requests, against a 13–23 day run). **The pool was never hardened**: five screens read 1.00/0.90/0.75/0.95 and pool to **0.88**, all inside noise; a held-out check returned 0.95 against a pre-registered 0.71. The smoke suite already passes on the mutant by construction, so test signal was never a lever. A difficulty ladder (size × defect count, per-defect scoring) is built and pre-registered. [README](experiments/007-openclaw-role-routing/README.md) |
 | 008 | Does deliberation harm track the competence gap, or family mismatch? | complete | **The gap, and 005 needs no family explanation** — delta runs +0.180 / +0.101 / +0.065 / −0.115 / **−0.360** as peer accuracy falls 1.00 → 0.15 (H1 monotone, H2 and H3 both confirmed), where 005's cross-family −0.123 at a comparable gap is 2.9× milder. **But the gap is not the cause.** Bucketed by how many peers were correct, the delta is identical in all five conditions (0 → −0.45, 1 → −0.01, 2 → +0.20) and only the *shares* move (0-correct 0% → 81%); those three constants reproduce every condition's aggregate to within the 0.050 noise floor. **One correct peer is enough to stop the damage.** [README](experiments/008-competence-gap/README.md) |
 | 009 | Is deliberation harm set by P(no correct peer), or by mean peer competence? | complete | **Neither — it tracks the *fraction* of peers that are correct.** Three peers instead of two breaks 008's count model exactly where count and fraction separate: k=1 is −0.132 here against −0.011 in 008 (n=234). Sorted by fraction the two experiments form one monotone curve that predicts all **eight** conditions leave-one-out with max residual **0.034**. **Refutes 008's "max, not mean"**: at identical max, raising mean 0.33→0.67 is worth **+0.209** (p=0.0002). [README](experiments/009-panel-composition/README.md) |
-| 010 | Can the deliberation curve be used at runtime, or only described? | complete | **Usable, via a different observable.** Always-deliberate is −0.040; **deliberate only when every peer disagrees with you** is +0.061, a **+0.101** gain, firing on 28%. Held out on two prompts: +0.108, +0.095. Mechanism: deliberation is +0.481 when the agent was already wrong and **−0.287** when it was right, and P(wrong | all peers agree) = **0.032**. Zero new model calls. [README](experiments/010-gating/README.md) |
+| 010 | Can the deliberation curve be used at runtime, or only described? | complete; **corrected 2026-11-29** | **Not established — the original result was a scoring bug** (gold read from the panel's vote). Corrected: always-deliberate **+0.031** (was −0.040); gate "every peer disagrees" beats it by **+0.043** [+0.014, +0.072] pooled but **+0.009** [−0.031, +0.048] on the 001 hold-out, and beats a free round-one vote by only +0.020. P(wrong \| all peers agree) 0.148, not 0.032. Gating is prior art (arXiv:2504.05047, 2605.09618). [README](experiments/010-gating/README.md) |
 
 Keep this table current. A repo of fifty experiments with no index is write-only — you re-run what
 you already answered.
@@ -138,14 +138,13 @@ statistic**: holding max at 1.00 and moving mean peer accuracy 0.33 → 0.67 is 
 (p=0.0002). "One correct peer is enough" was an artifact of measuring pairs. See
 `notes/2026-09-11-fraction-not-count.md`.
 
-010 then asked whether any of the deliberation work is usable, and answered it from traces
-already on disk — 1,170 measured instances, zero new model calls. **It is, but not through the
-variable 008 and 009 pointed at.** The fraction of correct peers is unobservable at runtime;
-peer *disagreement* is free, and it is what matters: deliberation is worth **+0.481** when the
-agent was already wrong and **−0.287** when it was already right, where it is capped at zero
-and can only take a correct answer away. P(wrong | every peer agrees with me) is **0.032**. So
-gating on "every peer disagrees with me" turns always-deliberate's −0.040 into **+0.061**, a
-+0.101 gain, and it holds on both prompts without fitting (+0.108, +0.095).
+010 then asked whether any of the deliberation work is usable, from traces already on disk.
+**Its 2026-09-11 answer was a scoring bug** — it read gold from the panel's post-deliberation
+vote — **corrected 2026-11-29.** Against true gold, always-deliberate is +0.031, not −0.040, and
+gating on "every peer disagrees with me" adds +0.043 pooled, +0.009 on the 001 hold-out, and
++0.020 over a free round-one vote. The rule is not established. What survives is the
+asymmetry: deliberation is +0.492 when the agent was already wrong and −0.267 when it was
+right, and agreement predicts peer correctness (AUC 0.894).
 
 That reframes 008 and 009 rather than overturning them: they fixed the subject's answer and
 selected peers independently of it, so their curve is the causal effect of composition. In a

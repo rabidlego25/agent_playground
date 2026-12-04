@@ -24,3 +24,4 @@ reports/*.aux
 reports/*.log
 reports/*.out
 reports/*.synctex.gz
+benchmarks/graphwalks/data/

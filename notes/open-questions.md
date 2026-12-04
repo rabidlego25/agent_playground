@@ -147,11 +147,11 @@ Open:
   all five of its conditions used two peers. One curve fits both experiments, eight
   conditions, leave-one-out max residual 0.034. See
   [`2026-09-11-fraction-not-count.md`](2026-09-11-fraction-not-count.md).
-- **[010] The deliberation line has a deployable rule, 2026-09-11.** Deliberate only when
-  every peer disagrees with you: +0.101 over always-deliberate, held out on two prompts. It
-  works because deliberation is +0.481 when the agent was wrong and −0.287 when it was right,
-  and P(wrong | all peers agree) = 0.032. See
-  [`2026-09-11-deliberate-only-when-peers-disagree.md`](2026-09-11-deliberate-only-when-peers-disagree.md).
+- **[010] ~~The deliberation line has a deployable rule~~ — retracted 2026-11-29.** The
+  +0.101 came from scoring against the panel's vote, not gold. Corrected: +0.043 pooled over
+  always-deliberate, +0.009 on the 001 hold-out, +0.020 over a free round-one vote. Open
+  again, and needs a pre-registered test on fresh seeds before it is cited (see the
+  2026-11-29 audit entry below).
 - **[010 opens]** Agreement predicts correctness because wrong answers are diverse and right
   ones concentrate — it survives even in 008/009's selected blocks (AUC 0.810), so it is not
   task-difficulty clustering. That predicts the signal **weakens on tasks with few plausible
