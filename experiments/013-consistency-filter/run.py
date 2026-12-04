@@ -210,5 +210,62 @@ def report() -> None:
     print(f"  call errors {errs}, cap-bound {caps}")
 
 
+# ---- post-hoc diagnostic, added 2026-12-04 AFTER the report (not pre-registered) ----
+# The held-out solo rate came back 0.487 against 0.692 stored. Seeds or ollama upgrade?
+# Re-draw 5000-series tasks with 004's exact sample seeds (seed*10 + 300 + j, j=0..2):
+# same task, prompt, temperature and seed as the stored draws; only ollama differs.
+DIAG_N = 30
+
+
+def phase_diag() -> None:
+    stem = "013_diag_5000"
+    seen = _done(stem)
+    b = require(MODEL)
+    w = TraceWriter(stem, results_dir=RUNS)
+    todo = [generate("multi_hop", 5000 + s, depth=DEPTH) for s in range(DIAG_N)]
+    todo = [t for t in todo if t.task_id not in seen]
+    for i, t in enumerate(todo):
+        ep = Episode(task_id=t.task_id, seed=t.seed,
+                     config={"experiment": "013", "phase": "diag_5000", "model": MODEL,
+                             "k": K, "depth": DEPTH, "temperature": TEMP,
+                             "difficulty": t.difficulty, "prompt": "B1n",
+                             "max_tokens": MAX_TOK, "post_hoc": True})
+        prompt = B1N.format(original=t.prompt)
+        for j in range(K):
+            c = b.complete(prompt, temperature=TEMP, max_tokens=MAX_TOK,
+                           seed=t.seed * 10 + SEED_BLOCK + j)
+            parsed, fmt_ok = t.parse(c.text)
+            ep.step(state_before=prompt, action=c.text, tokens_in=c.tokens_in,
+                    tokens_out=c.tokens_out, latency_ms=c.latency_ms,
+                    meta={"sample": j, "parsed": parsed, "format_ok": fmt_ok,
+                          "consistent": consistent(t.prompt, c.text, parsed),
+                          "error": c.error, "cap_bound": c.tokens_out >= MAX_TOK})
+        ep.finish()
+        w.write(ep)
+        print(f"\r  diag {len(seen) + i + 1}/{DIAG_N}", end="", flush=True)
+    print()
+
+
+def diag_report() -> None:
+    """Same tasks and seeds: stored (ollama 0.30.10, 004's j=0..2) vs today's re-draw."""
+    old = {r["task_id"]: r for r in read(STORED[0])}
+    new = list(read(RUNS / "013_diag_5000.jsonl"))
+    o_rows = _rows([old[r["task_id"]] for r in new], K)
+    n_rows = _rows(new, K)
+    n = len(new)
+    same = sum(a["action"] == b["action"] for r in new
+               for a, b in zip(old[r["task_id"]]["steps"][:K], r["steps"]))
+    for name, rows in (("stored 0.30.10", o_rows), ("redraw 0.40.19", n_rows)):
+        solo = [sum(a == g for a, _ in d) / K for g, d in rows]
+        print(f"  {name}: solo {sum(solo) / n:.3f}  plain {sum(vote_score([a for a, _ in d], g) for g, d in rows) / n:.3f}"
+              f"  filtered {sum(filtered_score(d, g) for g, d in rows) / n:.3f}")
+    diffs = [sum(a == g for a, _ in dn) / K - sum(a == g for a, _ in do) / K
+             for (g, do), (_, dn) in zip(o_rows, n_rows)]
+    lo, hi = _boot(diffs)
+    print(f"  solo change {sum(diffs) / n:+.3f}  95% CI [{lo:+.3f}, {hi:+.3f}], n={n} tasks;"
+          f" identical draw text {same}/{n * K}")
+
+
 if __name__ == "__main__":
-    {"stored": phase_stored, "samples": phase_samples, "report": report}[sys.argv[1]]()
+    {"stored": phase_stored, "samples": phase_samples, "report": report,
+     "diag": phase_diag, "diag_report": diag_report}[sys.argv[1]]()
