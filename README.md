@@ -156,7 +156,6 @@ Next: **007's ladder is built and unrun**, waiting on free-tier quota, and it is
 thread that tests role specialisation rather than deliberation. The 0.102 gap between 006's
 0.979 oracle ceiling and its 0.877 vote is still the largest thing on the table, and it is a
 selection problem rather than a sampling one.
-one.
 002 is designed and unrun. 005 still owes a pre-registered llama3.1 re-run at max_tokens=1600.
 007's repair world, oracle, sandbox, exporter and calibrated pool all survive its arm B and are
 reusable by anything that needs a tool-using task with a programmatic oracle — what it lacks is a
