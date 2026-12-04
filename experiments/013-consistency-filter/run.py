@@ -217,10 +217,16 @@ def report() -> None:
 DIAG_N = 30
 
 
-def phase_diag() -> None:
-    stem = "013_diag_5000"
+CLASSIC = {"repeat_penalty": 1.1, "repeat_last_n": 64, "top_k": 40, "top_p": 0.9}
+
+
+def phase_diag(pinned: bool = False) -> None:
+    """pinned=True: diagnostic 3, after diag_temp0.py found 0.40.19 dropped the 1.1 repeat
+    penalty. Same 30 tasks and seeds, with 0.30.10's classic defaults sent explicitly."""
+    from lib.models import Ollama
+    stem = "013_diag_5000_pinned" if pinned else "013_diag_5000"
     seen = _done(stem)
-    b = require(MODEL)
+    b = Ollama("qwen2.5", options=CLASSIC) if pinned else require(MODEL)
     w = TraceWriter(stem, results_dir=RUNS)
     todo = [generate("multi_hop", 5000 + s, depth=DEPTH) for s in range(DIAG_N)]
     todo = [t for t in todo if t.task_id not in seen]
@@ -229,7 +235,8 @@ def phase_diag() -> None:
                      config={"experiment": "013", "phase": "diag_5000", "model": MODEL,
                              "k": K, "depth": DEPTH, "temperature": TEMP,
                              "difficulty": t.difficulty, "prompt": "B1n",
-                             "max_tokens": MAX_TOK, "post_hoc": True})
+                             "max_tokens": MAX_TOK, "post_hoc": True,
+                             "options": CLASSIC if pinned else None})
         prompt = B1N.format(original=t.prompt)
         for j in range(K):
             c = b.complete(prompt, temperature=TEMP, max_tokens=MAX_TOK,
@@ -246,10 +253,10 @@ def phase_diag() -> None:
     print()
 
 
-def diag_report() -> None:
+def diag_report(stem: str = "013_diag_5000") -> None:
     """Same tasks and seeds: stored (ollama 0.30.10, 004's j=0..2) vs today's re-draw."""
     old = {r["task_id"]: r for r in read(STORED[0])}
-    new = list(read(RUNS / "013_diag_5000.jsonl"))
+    new = list(read(RUNS / f"{stem}.jsonl"))
     o_rows = _rows([old[r["task_id"]] for r in new], K)
     n_rows = _rows(new, K)
     n = len(new)
@@ -268,4 +275,6 @@ def diag_report() -> None:
 
 if __name__ == "__main__":
     {"stored": phase_stored, "samples": phase_samples, "report": report,
-     "diag": phase_diag, "diag_report": diag_report}[sys.argv[1]]()
+     "diag": phase_diag, "diag_report": diag_report,
+     "diag_pinned": lambda: phase_diag(pinned=True),
+     "diag_pinned_report": lambda: diag_report("013_diag_5000_pinned")}[sys.argv[1]]()
