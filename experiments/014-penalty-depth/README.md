@@ -124,6 +124,11 @@ difficulty axis for qwen at temperature 0.
 
 ### Next
 
+**Done in 015 (2026-12-06): did not replicate.** Depth 16, n=150, seeds 9150–9299: on − off
+**+0.087** [−0.007, +0.180]; early stops 42 → 31. Line closed. See
+`experiments/015-penalty-depth16/README.md`.
+
+
 - **Replicate depth 16 alone**: penalty on vs off, n=150 fresh seeds (9150–9299), 300 calls,
   ~45 min, one pre-registered test (CI upper bound < 0). This decides whether H2 is real.
   Prior after this run: ~40%.

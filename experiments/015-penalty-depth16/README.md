@@ -71,6 +71,46 @@ uv run python experiments/015-penalty-depth16/run.py run      # 600 qwen calls
 uv run python experiments/015-penalty-depth16/run.py report
 ```
 
-## Result
+## Result (2026-12-06)
 
-(pending)
+`run.py report`, ollama 0.40.19, 0 call errors, 0 cap-bound. **Stopped at 310 of 600 calls** at
+the user's request once depth 16 (the deciding cell) was complete: depth 16 has all 150 tasks,
+depth 20 only 5 paired tasks.
+
+| depth | n | off | on | on − off | 95% CI | early off/on | over off/on | off-chain off/on | tokens off/on |
+|---|---|---|---|---|---|---|---|---|---|
+| 16 | 150 | 0.51 | 0.59 | **+0.087** | **[−0.007, +0.180]** | 42/31 | 25/22 | 7/8 | 218/288 |
+| 20 | 5 | 0.60 | 0.60 | +0.000 | [−0.60, +0.60] | 1/2 | 1/0 | 0/0 | 249/298 |
+
+- **H1 not confirmed, and the point estimate has the opposite sign.** The penalty *helps* at
+  depth 16 by +0.087 (34 tasks right only with it on, 21 only with it off); the CI just
+  includes zero. 015's CI and 014's ([−0.28, −0.06]) do not overlap.
+- **H2 not tested.** n=5; the cell is reported only for completeness.
+- **H3 not confirmed, reversed.** Early stops fall with the penalty on (42 → 31), where 014
+  saw them rise (6 → 16). Outputs are again longer with it on (218 → 288 tokens).
+
+### Verdict
+
+**014's depth-16 effect did not replicate. By the pre-registered rule the line is closed:** the
+repeat penalty fixes shallow overshoots on `multi_hop` and has no measured cost at long chains
+on qwen2.5 at temperature 0. 014's −0.16 is best read as the false positive its README warned
+about: one cell of five that alternated in sign, picked from two chances. Keeping
+`OLLAMA_DEFAULT_OPTIONS` on by default needs no change.
+
+### Post-hoc (not pre-registered)
+
+- **Power was overestimated.** 55 of 150 tasks were discordant (37%), against the 20% in 014
+  used for the power calculation. The SE of the gap was ~0.049, not ~0.036, so 80% power held
+  only for effects of about ±0.14. That limits the conclusion: an effect of −0.10 at depth 16
+  would probably have been missed, but the observed sign is positive, so a hidden harm of that
+  size is unlikely.
+- **Pooling 014 and 015 at depth 16** (n=200, different seeds): on − off = (−8 + 13)/200 =
+  **+0.025**. Consistent with no effect at this depth.
+- **Penalty-off accuracy at depth 16 fell from 0.68 (014) to 0.51 (015)** on fresh seeds:
+  014's anomalously high depth-16 cell was partly seed luck, which bears on 014's "depth is
+  not a clean difficulty axis" note.
+- At 37% discordance, temperature 0 does not make arms on the same task agree: the
+  penalty changes the greedy path on more than a third of long-chain tasks, in both
+  directions, roughly cancelling.
+
+Seeds 9150–9299 are now used at depth 16 (and 9150–9154 at depth 20). 9300–9399 remain unused.
