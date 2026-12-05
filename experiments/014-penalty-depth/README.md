@@ -111,7 +111,7 @@ listing short". From the traces, zero calls:
   listing, as predicted); **9 list 16 or more and still answer too early** (a misread, not a
   truncation). Of the 6 penalty-off early stops, 0 are truncated.
 - Example (penalty on, depth 16): lists 15 true edges, invents "Kepler reports to Nyx (but we
-  already counted this…)", then answers the 5th rung. That is the penalty plausibly forcing
+  already counted this…)", then answers the name 4 rungs up. That is the penalty plausibly forcing
   a deviation from a repeated pattern, but the error is a breakdown, not a clean stop.
 
 ### Unexplained
