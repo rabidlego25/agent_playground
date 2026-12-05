@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtcolorbox{keypoints}{colback=gray!6,colframe=gray!60,title=Key points,fonttitle=\bfseries}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{The Repeat Penalty and Multi-Step Reasoning:\\
+What Experiments 013--015 Tell Us}
+\author{agent\_research notes}
+\date{5--6 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A software upgrade of the local model server (ollama 0.30.10 $\to$ 0.40.19, 30 November 2026)
+silently removed a decoding setting, the \emph{repeat penalty}, and cost the 7B model qwen2.5
+about 0.16 in accuracy on a chain-following task. This chapter explains what the repeat penalty
+is, how it was found, why it might help short chains but hurt long ones, how we test that, and
+why the answer matters for anyone building agents on top of language models.
+\end{abstract}
+
+%=====================================================================
+\section{Background: how a language model chooses the next token}
+
+At each step a language model produces a vector of \emph{logits} $\ell_1,\dots,\ell_V$, one
+real number per token in its vocabulary. A \emph{decoder} turns these into a choice.
+
+\begin{definition}[Temperature sampling]
+With temperature $T>0$ the next token $i$ is drawn with probability
+\begin{equation}
+  p_i = \frac{e^{\ell_i/T}}{\sum_{j} e^{\ell_j/T}}.
+\end{equation}
+As $T\to 0$ this concentrates on $\arg\max_i \ell_i$; $T=0$ is \emph{greedy decoding}, which is
+deterministic.
+\end{definition}
+
+Between the model and the decoder sits a chain of \emph{sampler settings} that edit the
+logits or the candidate set. Two kinds matter here:
+
+\begin{itemize}
+  \item \textbf{Truncation} (\code{top\_k}, \code{top\_p}) removes unlikely candidates. It never
+  removes the most likely token, so \emph{it cannot change a greedy output}.
+  \item \textbf{Logit modification} (the repeat penalty) changes the logits themselves, so it
+  \emph{can} change which token is the argmax, even at $T=0$.
+\end{itemize}
+
+\begin{definition}[Repeat penalty, as implemented in llama.cpp/ollama]
+Let $W$ be the set of distinct tokens among the last $n$ generated or prompt tokens
+(\code{repeat\_last\_n}, default $n=64$), and $\theta\ge 1$ the penalty (\code{repeat\_penalty}).
+For every $i\in W$,
+\begin{equation}
+  \ell_i \leftarrow
+  \begin{cases}
+    \ell_i/\theta, & \ell_i > 0,\\
+    \ell_i\cdot\theta, & \ell_i \le 0.
+  \end{cases}
+\end{equation}
+Either way a recently seen token becomes less likely. $\theta=1$ turns the penalty off.
+\end{definition}
+
+\paragraph{Worked example.} With $\theta=1.1$, a recently used token with logit $4.0$ drops to
+$3.64$, a loss of $0.36$ in log-odds against any unpenalised competitor. If the runner-up
+token was within $0.36$, greedy decoding now picks the runner-up. The penalty does not
+forbid repetition; it tips close calls away from it.
+
+The idea comes from Keskar et al.\ (2019, CTRL, arXiv:1909.05858), where it was introduced to
+stop open-ended text from looping. It was not designed with step-by-step reasoning in mind.
+
+%=====================================================================
+\section{The task: following a chain of command}
+
+The benchmark family \code{multi\_hop} gives the model a list of facts such as
+\begin{center}
+\code{Orin reports to Vela.}\quad \code{Vela reports to Kepler.}\quad \dots
+\end{center}
+together with distractor facts, and asks: ``starting upward from \emph{X}, who is $d$ steps
+up?'' Here $d$ is the \emph{depth}. A natural solution is to list the chain one edge at a
+time and count. The answer is checked exactly against a gold answer that is regenerated from
+the task's random seed.
+
+Answers can be wrong in different ways, and we classify them by \emph{position} on the true
+chain:
+\begin{description}
+  \item[early] a name below the gold answer (stopped too soon);
+  \item[exact] correct;
+  \item[over] a name above the gold answer (walked too far);
+  \item[off-chain] a name not on the chain at all.
+\end{description}
+
+Note what the chain looks like as text: the same pattern, \code{X reports to Y}, repeated $d$
+times. That is exactly the kind of repetition the penalty is built to discourage.
+
+%=====================================================================
+\section{Finding 1: a server upgrade removed the penalty (013)}
+
+ollama 0.30.10 applied $\theta=1.1$, $n=64$ by default. Version 0.40.19 behaves as
+$\theta=1.0$. Our code sent neither value, so the change was invisible. It surfaced
+because 013's baseline came in far below every stored one.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Comparison (qwen2.5, depth 4) & $n$ tasks & Accuracy & Difference [95\% CI]\\
+\midrule
+Same tasks and seeds, old vs new server, $T=0.7$ & 30 & 0.689 $\to$ 0.533 & $-0.156$ [$-0.278$, $-0.033$]\\
+Held-out seeds, penalty pinned on vs off, $T=0.7$ & 80 & 0.621 vs 0.487 & $+0.133$ [$+0.050$, $+0.217$]\\
+\bottomrule
+\end{tabular}
+\caption{The penalty's value on a 4-step chain.}
+\end{table}
+
+The diagnosis used the logic of Section~1. Greedy ($T=0$) outputs changed after the upgrade,
+which rules out \code{top\_k}/\code{top\_p}, since they cannot move an argmax. Restoring only
+the repeat penalty brought back 9 of 10 greedy outputs character for character.
+
+\paragraph{Mechanism at depth 4.} Almost all of the gain came from removing one kind of error,
+the \emph{one-rung overshoot}: on held-out seeds, overshoots fell from 83 to 43 of 240 answers.
+Without the penalty, the model tended to write one more \code{reports to} line than it should
+and answer one rung too high.
+
+\begin{keypoints}
+\begin{itemize}
+  \item A default nobody chose was worth $\approx 0.13$--$0.16$. For scale, the best prompt change
+  in this project (001) was worth $0.21$ on the same task.
+  \item Server defaults are part of the experiment's configuration. Since 2026-12-04 our model
+  adapter sends the old values explicitly and records them in every trace.
+\end{itemize}
+\end{keypoints}
+
+%=====================================================================
+\section{The hypothesis: the effect should flip sign with depth (014)}
+
+If the penalty works by making \emph{yet another} \code{reports to} line less likely, it should
+cut off the \emph{correct} continuation too, once the chain is long enough. That gives a
+prediction with a sign change:
+
+\begin{itemize}
+  \item \textbf{Short chains} (depth $\approx 4$): the error is walking too far, so the penalty helps.
+  \item \textbf{Long chains} (depth 12--16): the whole chain must be listed. Many repeated
+  lines sit inside the 64-token window, so the penalty pushes towards stopping early, and it hurts.
+\end{itemize}
+
+There was reason to doubt this in advance: 64 tokens cover only about five fact lines, so the
+penalty ``sees'' a short stretch of the chain at any depth. The stated prior was only $\approx 25\%$.
+
+\subsection{Method}
+
+qwen2.5, $T=0$ (each task gives one deterministic answer per arm), depths $2,4,8,12,16$,
+50 tasks per depth, penalty on ($\theta=1.1$) vs off ($\theta=1.0$), everything else held fixed.
+
+\begin{definition}[Paired task bootstrap]
+For each task $t$ let $D_t = \mathbb{1}[\text{on correct}] - \mathbb{1}[\text{off correct}]
+\in\{-1,0,1\}$. The estimate is $\bar D$. A 95\% confidence interval is obtained by resampling
+the $n$ tasks with replacement $10{,}000$ times and taking the 2.5th and 97.5th percentiles of
+$\bar D$.
+\end{definition}
+
+Pairing matters because tasks vary enormously in difficulty. Comparing the two arms
+\emph{on the same task} removes that variation, and only tasks where the arms disagree
+(\emph{discordant} tasks) carry information.
+
+\subsection{Result}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+Depth & Off & On & On $-$ Off & 95\% CI & Early stops off/on\\
+\midrule
+2  & 0.56 & 0.58 & $+0.02$ & [$-0.14$, $+0.18$] & 1/4\\
+4  & 0.40 & 0.52 & $+0.12$ & [$-0.06$, $+0.28$] & 1/4\\
+8  & 0.50 & 0.36 & $-0.14$ & [$-0.28$, $+0.00$] & 6/8\\
+12 & 0.46 & 0.56 & $+0.10$ & [$-0.06$, $+0.26$] & 16/12\\
+16 & 0.68 & 0.52 & $\mathbf{-0.16}$ & $\mathbf{[-0.28,\,-0.06]}$ & \textbf{6/16}\\
+\bottomrule
+\end{tabular}
+\caption{014, $n=50$ tasks per depth, seeds 9100--9149.}
+\end{table}
+
+Depth 16 passed the pre-registered test: the interval lies entirely below zero, and
+early stops nearly tripled. Taken at face value, this is the predicted sign flip.
+
+\subsection{Why one passing cell is not yet a finding}
+
+\begin{enumerate}
+  \item \textbf{Two chances.} The hypothesis could pass at depth 12 \emph{or} 16. With two
+  shots at a 2.5\% one-sided error, the chance of a false pass is roughly 5\%, not 2.5\%.
+  \item \textbf{The neighbours disagree.} Read across depths, the effect goes
+  $+,+,-,+,-$. A real, smooth mechanism should not alternate like that; noise around a small
+  effect at $n=50$ does.
+  \item \textbf{Winner's curse.} The cell that clears a significance bar is, on average, the one
+  whose noise happened to point the right way, so its estimate is biased away from zero. A
+  replication should expect a \emph{smaller} effect than $-0.16$.
+  \item \textbf{The mechanism only half fits.} With the penalty on, outputs got \emph{longer} at
+  every depth, not shorter. Of 16 early stops at depth 16, 7 were truncated listings (as
+  predicted), but 9 listed the full chain and still answered too low. That is a misread, not
+  a truncation.
+\end{enumerate}
+
+\begin{remark}
+A further puzzle, not investigated: accuracy without the penalty is not monotone in depth
+(depth 16 scores 0.68, above depth 2 at 0.56). ``Depth'' is therefore not a clean difficulty
+axis for this model at $T=0$, which is one more reason to distrust a pattern across depths.
+\end{remark}
+
+%=====================================================================
+\section{The decisive test (015)}
+
+015 is a replication with a single question decided in advance.
+
+\begin{itemize}
+  \item Depth 16, penalty on vs off, $n=150$ fresh tasks (seeds 9150--9299), $T=0$.
+  \item \textbf{H1 (decides it):} the upper end of the 95\% CI for on $-$ off is below 0.
+  \item \textbf{H2 (secondary):} the same at depth 20, the longest chain the generator allows.
+  If the mechanism is real, the effect should not shrink there.
+  \item \textbf{H3 (count only):} more early stops with the penalty on.
+\end{itemize}
+
+\paragraph{Power.} In 014, 10 of 50 depth-16 tasks were discordant. At that rate and $n=150$ the
+standard error of $\bar D$ is
+\begin{equation}
+  \mathrm{SE} \approx \sqrt{\frac{0.20 - \bar D^{2}}{150}} \approx 0.036,
+\end{equation}
+so the test has $\approx 80\%$ power to detect a true effect of about $-0.10$
+($\approx 2.8\,\mathrm{SE}$). A true effect of $-0.05$ would likely be missed, and the
+pre-registration says to read that outcome as ``no effect large enough to matter'', not
+``no effect''.
+
+\paragraph{Decision rule, fixed before the run.}
+If H1 passes, the penalty really does hurt long chains, and the next step is an error taxonomy
+(truncation vs misread) at $T=0.7$. If H1 fails, the line closes: the penalty is a fix for
+shallow overshoots on this task and nothing more.
+
+\subsection{Result (6 December 2026)}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+Depth 16 & $n$ & Off & On & On $-$ Off & 95\% CI & Early stops off/on\\
+\midrule
+014 & 50  & 0.68 & 0.52 & $-0.16$ & [$-0.28$, $-0.06$] & 6/16\\
+015 & 150 & 0.51 & 0.59 & $\mathbf{+0.087}$ & $\mathbf{[-0.007,\,+0.180]}$ & 42/31\\
+\bottomrule
+\end{tabular}
+\caption{The replication reverses the sign. The run was stopped once depth 16 was complete;
+depth 20 has only 5 tasks and is not interpreted.}
+\end{table}
+
+\textbf{H1 failed}, and both the accuracy gap and the early-stop count point the other way:
+with three times the data on fresh seeds, the penalty slightly \emph{helps} at depth 16. Pooling
+both experiments ($n=200$) gives $+0.025$. By the pre-registered rule \textbf{the line is
+closed}. 014's $-0.16$ was a false positive of exactly the kind Section~4.3 described.
+
+\begin{remark}
+The power calculation was too optimistic: 37\% of tasks were discordant, not 20\%, so the
+standard error was $\approx 0.049$ and 80\% power held only for effects of about $\pm0.14$.
+A harm of $-0.10$ could have been missed, but the observed sign is positive, so it is unlikely.
+Estimating power from a small pilot inherits the pilot's noise; this is a second way
+for a small experiment to mislead, besides the winner's curse.
+\end{remark}
+
+%=====================================================================
+\section{Why this matters}
+
+\subsection{For the experiments in this repository}
+Every local-model result stored before 2026-11-30 was produced \emph{with} the penalty. A new
+run is comparable to them only if it sends the same settings. The upgrade check on
+2026-11-30 measured speed and missed a 0.16 accuracy drop. The lesson is procedural: after any
+runtime upgrade, re-run a stored cell on the same seeds and compare accuracy.
+
+\subsection{For agents in general}
+Many agent loops have an \emph{enumerate-then-act} shape: list the files, list the steps, walk
+the graph, then decide. The text of such a listing is highly repetitive by construction. If a
+sampler setting tuned to stop rambling also acts as an \emph{implicit step limit}, then
+\begin{itemize}
+  \item there is no single best setting: the same knob helps short tasks and hurts long ones;
+  \item the failure is silent: the agent does not crash, it just stops one item short or
+  miscounts, and the output still looks confident;
+  \item benchmark numbers become partly a property of the serving stack's defaults, not only of
+  the model.
+\end{itemize}
+015 did \emph{not} replicate this, so for qwen2.5 on this task the concern is withdrawn: the
+penalty helps short chains and costs nothing measurable at long ones. What remains is the
+result from 013: decoding defaults are a hidden variable worth 0.13--0.16 on a reasoning
+task. Whether a stronger penalty, a longer window, or another model shows the implicit step
+limit is untested.
+
+\subsection{For method}
+The 014$\to$015 sequence is a small case study in reading results honestly: a pre-registered
+test passed, the right response was to replicate rather than to cite, and the replication
+reversed it. Had 014 been cited, the project would now carry a confident, well-formatted,
+plausible claim that is wrong: ``the repeat penalty flips sign with depth''.
+
+%=====================================================================
+\section*{Caveats}
+One model (qwen2.5 7B), one task family, mostly $T=0$, while experiments 001--013 ran at $T=0.7$.
+Novelty is unverified: two possibly related papers (arXiv:2504.20131, arXiv:2309.03883) have not
+been read, and practitioners may already know that repetition penalties hurt long structured
+output.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Explain why changing \code{top\_p} from 1.0 to 0.9 cannot alter a $T=0$ output, but changing
+  \code{repeat\_penalty} from 1.0 to 1.1 can.
+  \item A token has logit $-2.0$ and is in the window. What is its logit after a penalty of
+  $\theta=1.1$? Does the penalty make it more or less likely?
+  \item 014 tested five depths. If each had an independent 2.5\% chance of a false pass in the
+  ``hurts'' direction, what is the chance that at least one passes by luck? Why did 014 count only
+  two chances?
+  \item Why is a paired bootstrap more powerful here than comparing two independent accuracy
+  estimates?
+\end{enumerate}
+
+\paragraph{Sources in the repository.}
+\code{notes/2026-12-04-ollama-repeat-penalty.md};
+\code{experiments/013-consistency-filter/README.md};
+\code{experiments/014-penalty-depth/README.md};
+\code{experiments/015-penalty-depth16/README.md} (result and post-hoc notes).
+
+\end{document}

@@ -58,9 +58,14 @@ about how agents perform best in workflows. Not a product. Started 2026-08-29.
   file is 1,307 tokens. Any experiment that varies or depends on context **must** pass `num_ctx`
   through `lib.models.Ollama` and record it in `config`.
 - **ollama is 0.40.19 since 2026-11-30** (upgraded from 0.30.10). Default context is still
-  4096. Speed for qwen2.5 is unchanged, but **temperature-0 outputs changed for identical
-  prompt + seed**, so pre-upgrade traces replay from stored text but cannot be re-run
-  bit-for-bit; traces now record `env.ollama`. Over-long prompts were silently truncated (to
+  4096. Speed for qwen2.5 is unchanged. **It dropped the default `repeat_penalty 1.1`**
+  (found 2026-12-04, 013), which cost qwen2.5 **−0.156** on multi_hop depth 4 at temperature
+  0.7 and is why temperature-0 outputs changed. `lib.models.Ollama` now sends 0.30.10's
+  values by default (`OLLAMA_DEFAULT_OPTIONS`: repeat_penalty 1.1, repeat_last_n 64, top_k 40,
+  top_p 0.9), which restores accuracy and 9/10 greedy texts; traces record
+  `env.ollama` and `env.ollama_default_options`. Pass `options={}` to get the server's own
+  defaults. After any runtime upgrade, re-run a stored cell on the same seeds and check
+  accuracy, not only speed. See `notes/2026-12-04-ollama-repeat-penalty.md`. Over-long prompts were silently truncated (to
   num_ctx−1 on 0.30.10, ~num_ctx/2 on 0.40.19); `lib.models.Ollama` now sends
   `truncate: false`, so overflow is an error. graphwalks prompts run 1.3 chars/token (hex
   node IDs) — up to 11,243 tokens — so that family needs `num_ctx=16384`.
