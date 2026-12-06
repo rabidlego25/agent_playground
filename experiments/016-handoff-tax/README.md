@@ -139,3 +139,72 @@ This was a plumbing check only. Seeds 4000–4001, 25 calls, 0 errors:
 uv run python experiments/016-handoff-tax/run.py run      # up to 1,300 qwen calls, ~2h35m
 uv run python experiments/016-handoff-tax/run.py report
 ```
+
+## Result (2026-12-06)
+
+`run.py report`, ollama 0.40.19, all 500 episodes, 1,288 calls, 0 call errors. Run 16:00–18:45.
+
+| cell | acc | output tok/task | input tok/task | output tok per correct | format misses |
+|---|---|---|---|---|---|
+| solo | **0.55** | 227 | 228 | **413** | 1 |
+| state k=2 | 0.44 | 280 | 454 | 636 | 1 |
+| note k=2 | 0.19 | 349 | 600 | 1,838 | 6 |
+| state k=4 | 0.06 | 436 | 880 | 7,264 | 0 |
+| note k=4 | 0.21 | 905 | 1,329 | 4,308 | 39 |
+
+Paired contrasts (95% task bootstrap CI, n=100):
+
+| contrast | Δ | 95% CI | discordant |
+|---|---|---|---|
+| **H1** state k=4 − solo | **−0.49** | [−0.60, −0.38] | 55 |
+| **H2** note k=4 − state k=4 | **+0.15** | [+0.05, +0.24] | 25 |
+| state k=2 − solo | −0.11 | [−0.23, +0.02] | 41 |
+| note k=2 − state k=2 | −0.25 | [−0.37, −0.13] | 45 |
+| note k=4 − solo | −0.34 | [−0.46, −0.21] | 54 |
+
+- **H1 confirmed.** Splitting the chain four ways with lossless state passing costs 0.49.
+  At k=2 the cost is −0.11, and the CI includes 0.
+- **H2 not confirmed, reversed at k=4.** Free-text notes beat lossless state by +0.15 at k=4.
+  At k=2 they cost −0.25 (not pre-registered as a test). The note effect changes sign
+  between k=2 and k=4, so "the handoff tax" is not one number on this task.
+- **H3, independence, holds within the 0.10 tolerance but is uninformative at k=4.**
+  First-segment accuracy was 0.67 for 6-level segments and 0.25 for 3-level segments.
+  The predicted relay accuracy is 0.67² = 0.45 against 0.44 observed at k=2, and
+  0.25⁴ = 0.004 against 0.06 observed at k=4. At k=4 the absolute gap is within 0.10, but the
+  observed rate is 15× the prediction, so some errors cancel.
+
+### What drives H1 (post hoc, not pre-registered)
+
+**Short segments overshoot.** Asked "who is 3 levels above X", qwen answered one or more
+levels too high in **70 of 100** first segments and was exact in 25. For 6-level segments it
+overshot in 29 and was exact in 67. Every segment after the first ran at about the same
+rate: 25/100, 25/98 and 23/90 at k=4. So the k=4 relay mostly fails because qwen miscounts
+*short* chains, not because anything is lost at the boundary. Why a 3-level question from
+mid-chain is so much harder than the 12-level original (0.55) is **unexplained**. It
+matches 014's finding that `multi_hop` accuracy is not monotone in depth.
+
+### What drives H2's reversal (post hoc; hand-coding still owed)
+
+The pre-registered decision rule for "H2 fails with note > state" is to hand-code the notes
+before any further run. That has **not** been done yet. Automated counts so far:
+agent 1's note names the gold answer in 59/100 tasks at k=4 and 46/100 at k=2, but the
+relay ends correct in only 17 and 15 of those. So the name in a note is often just part of
+a listed path, and "agent 1 solved the whole chain" is not established. 12 of the 300 k=4
+notes were empty, and 39 k=4 handoffs had no `NOTE:` line, in which case the whole reply
+was passed on.
+
+### In the token-efficiency framing (2026-12-06 project direction)
+
+**Solo is both the most accurate cell and the cheapest per correct answer: 413 output tokens,
+against 636 for the best relay and 7,264 for the worst.** Every split of this task bought
+lower accuracy with more tokens. On a single-thread reasoning chain, decomposing across calls
+is a cost and not a lever.
+
+### Verdict
+
+Splitting a 12-level chain across agents costs qwen2.5 a lot, −0.49 at k=4. Most of that
+cost comes from qwen being worse at short sub-chains (70% overshoot at 3 levels), not from
+information lost at the handoff. Free-text notes do not add a consistent tax on top: −0.25
+at k=2, +0.15 at k=4. The next step per the decision rule is hand-coding the k=4 notes, a
+zero-call task. Under the new project direction, the more useful follow-up is the
+short-chain overshoot itself, because it decides how cheap a decomposed solution can be.
