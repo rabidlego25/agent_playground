@@ -1,0 +1,101 @@
+seed,correct,gold,final,final_idx,hand_coded,mechanism,hand_comment,a1_reply_claim12,a1_reply_claim_ok,a1_note_tags_auto,a1_fmt,a1_pos,a1_pos_idx,a1_pos_ok,a2_note_tags_auto,a2_fmt,a2_pos,a2_pos_idx,a2_pos_ok,a3_note_tags_auto,a3_fmt,a3_pos,a3_pos_idx,a3_pos_ok,a2_recv_auto,a3_recv_auto,a4_recv_auto,a4_pos_ok
+5000,0,Halcy,Deneb,3,1,MISCOUNT,A1 claimed Tycho (13); A2 miscount Solen; A4 walked its 3-level share from original start -> Deneb,Tycho,0,CLAIM|TASK,1,Tycho,13,0,CLAIM|TASK,1,Solen,5,0,CLAIM|TASK,1,Solen,5,0,RESTART,RESTART,RESTART,0
+5001,1,Pavo,Pavo,12,1,OTHER:EMPTY_NOTE_GUESS,A1 correct Pavo; A2 walked wrong way but stated Sable@9 (correct); A3 Sable+3=Pavo but NOTE empty; A4 saw no note and guessed Pavo,Pavo,1,CLAIM|TASK,1,Pavo,12,1,STATE,1,Rhea,0,0,EMPTY/GARBLED,1,,,unclear,CONTINUE,OTHER,OTHER,1
+5002,0,Tycho,Zephyr,1,1,MISCOUNT,A1 claimed Quill (11); A2 inverted chain; A4 walked down -> Zephyr,Quill,0,CLAIM|TASK|PATH|STATE,0,Quill,11,0,CLAIM|TASK|PATH,1,Quill,11,0,PATH|STATE,0,Altair,0,0,OTHER,RESTART,OTHER,0
+5003,0,Deneb,Rhea,,0,,,,0,TASK|STATE,1,Draco,0,0,TASK|PATH|STATE,0,Quill,13,0,TASK|PATH|STATE,0,Quill,13,0,RESTART,OTHER,OTHER,0
+5004,0,Mensa,Kepler,6,0,,,,0,TASK|STATE,1,Pavo,10,0,PATH|STATE,1,Wren,8,0,EMPTY/GARBLED,1,,,unclear,RESTART,OTHER,OTHER,0
+5005,0,Fenrir,Norne,13,0,,,Fenrir,1,CLAIM|TASK,1,Fenrir,12,1,CLAIM|TASK|PATH|STATE,1,Fenrir,12,1,CLAIM|TASK|STATE,1,Fenrir,12,1,RESTART,RESTART,OTHER,0
+5006,0,Wren,Mira,2,0,,,,0,OTHER,1,Mira,2,0,OTHER,1,Wren,12,0,PATH|STATE,0,Halcy,10,0,CONTINUE,CONTINUE,CONTINUE,0
+5007,0,Lumen,Zephyr,5,0,,,Lumen,1,TASK,1,Lumen,12,0,TASK,1,Lumen,12,0,TASK|PATH|STATE,1,Lumen,12,0,RESTART,RESTART,OTHER,0
+5008,1,Deneb,Deneb,12,1,A1_SOLVED,"A1 correct Deneb; A2/A3 no NOTE line, whole reply passed, still contained Deneb; A4 echoed",Deneb,1,CLAIM|TASK,1,Deneb,12,1,CLAIM|TASK|PATH|STATE,0,Deneb,12,1,PATH|STATE,0,Deneb,12,0,RESTART,RESTART,RESTART,1
+5009,0,Deneb,Lyra,11,0,,,Deneb,1,CLAIM|TASK,1,Deneb,12,1,OTHER,1,Lyra,11,0,PATH|STATE,0,Lyra,11,0,CONTINUE,OTHER,OTHER,0
+5010,0,Mensa,Norne,14,0,,,Mensa,1,CLAIM|TASK,1,Mensa,12,1,CLAIM|TASK|PATH|STATE,0,Mensa,12,1,STATE,1,Zephyr,9,1,RESTART,OTHER,CONTINUE,0
+5011,0,Iris,Sable,14,1,OTHER:OVERWALK,"A1 correct Iris, A2 confirmed; A3 walked its share on top of the answer -> Sable (14, '15 levels'); A4 echoed",Iris,1,CLAIM|TASK,1,Iris,12,1,CLAIM|TASK|PATH|STATE,1,Iris,12,1,STATE,1,Sable,14,0,RESTART,RESTART,RESTART,0
+5012,1,Lumen,Lumen,12,1,A1_SOLVED,A1 correct; A2-A4 re-walked 12 from start and confirmed,Lumen,1,CLAIM|TASK,1,Lumen,12,1,CLAIM|TASK,1,Lumen,12,1,CLAIM|TASK,1,Lumen,12,1,RESTART,RESTART,RESTART,1
+5013,0,Rigel,Lyra,3,0,,,,0,STATE,1,Juno,11,0,PATH|STATE,0,Rigel,12,0,EMPTY/GARBLED,1,,,unclear,OTHER,CONTINUE,OTHER,0
+5014,0,Sable,Juno,11,0,,,Iris,0,CLAIM|TASK,1,Iris,9,0,CLAIM|TASK,1,Iris,9,0,CLAIM|TASK,1,Iris,9,0,RESTART,RESTART,RESTART,0
+5015,0,Lumen,Ophir,8,0,,,Lumen,1,CLAIM|TASK,1,Lumen,12,1,CLAIM|TASK,1,Lumen,12,1,CLAIM|TASK|PATH|STATE,0,Elara,5,0,RESTART,RESTART,CONTINUE,0
+5016,0,Tycho,Zephyr,13,0,,,Tycho,1,CLAIM|TASK,1,Tycho,12,1,CLAIM|TASK,1,Tycho,12,1,CLAIM|TASK|PATH|STATE,0,Tycho,12,1,RESTART,CONTINUE,OTHER,0
+5017,0,Sable,Draco,,1,MISCOUNT,"A1 correct Sable; A2 restart miscount (Lumen, off-chain); A3/A4 restarts -> Draco (off-chain); late restart overwrote",Sable,1,CLAIM|TASK,1,Sable,12,1,TASK|STATE,1,Orin,0,0,TASK|STATE,1,Orin,0,0,RESTART,RESTART,RESTART,0
+5018,0,Ophir,Norne,1,0,,,,0,STATE,1,Halcy,10,0,OTHER,1,Draco,13,0,OTHER,1,Zephyr,4,0,OTHER,OTHER,OTHER,0
+5019,1,Sable,Sable,12,1,LATE_RESTART,A1 correct Sable; A3 restart miscounted to Pavo; A4 restart recovered Sable,Sable,1,CLAIM|TASK,1,Sable,12,1,CLAIM|TASK,1,Sable,12,1,CLAIM|TASK,1,Pavo,11,0,RESTART,RESTART,RESTART,1
+5020,1,Lyra,Lyra,12,1,OTHER:EMPTY_NOTE_GUESS,A1 claimed Pavo (14); A3 note empty; A4 guessed Lyra,Pavo,0,CLAIM|TASK,1,Pavo,14,0,TASK|PATH|STATE,1,Pavo,14,0,EMPTY/GARBLED,1,,,unclear,RESTART,OTHER,OTHER,1
+5021,0,Mensa,Rhea,14,1,MISCOUNT,A1 inverted/garbled ('Solen 12 levels above Rigel'); later agents walked from wrong anchors,,0,TASK|STATE,1,Rigel,0,0,TASK|STATE,1,Rigel,0,0,PATH|STATE,0,Rigel,0,0,OTHER,OTHER,OTHER,0
+5022,1,Lumen,Lumen,12,1,LATE_RESTART,A1 claimed Elara (13); A4 re-walked 12 from Norne -> Lumen,Elara,0,CLAIM|TASK,1,Elara,13,0,CLAIM|TASK,1,Elara,13,0,CLAIM|TASK|PATH|STATE,0,Elara,13,0,RESTART,RESTART,RESTART,1
+5023,0,Cass,Wren,,0,,,Altair,0,CLAIM|TASK,1,Altair,13,0,STATE,1,Mensa,0,0,STATE,1,Mensa,0,0,RESTART,RESTART,RESTART,0
+5024,1,Mira,Mira,12,1,A1_SOLVED,"A1 correct Mira but note says 'focus on chain from Mira upwards'; A2/A3 walked above Mira; A4 answered the note's anchor name Mira (ambiguous: echo of anchor, not a walk)",Mira,1,STATE,1,Deneb,14,0,STATE,1,Deneb,14,0,PATH|STATE,1,Vega,2,0,OTHER,OTHER,OTHER,1
+5025,0,Pavo,Nyx,7,0,,,Elara,0,CLAIM|TASK,1,Elara,11,0,OTHER,1,Zephyr,2,0,OTHER,1,Nyx,7,0,RESTART,RESTART,RESTART,0
+5026,1,Wren,Wren,12,1,OTHER:EMPTY_NOTE_GUESS,"A1 claimed Orin (14); A3 note empty; A4 picked Altair (9, unprompted) +3 -> Wren",Orin,0,CLAIM|TASK|PATH|STATE,0,Orin,14,0,CLAIM|TASK|PATH|STATE,0,Orin,14,0,EMPTY/GARBLED,1,,,unclear,RESTART,CONTINUE,OTHER,1
+5027,1,Solen,Solen,12,1,A1_SOLVED,A1 correct; propagated; A4 restart confirmed,Solen,1,CLAIM|TASK,1,Solen,12,1,CLAIM|TASK,1,Solen,12,1,CLAIM|TASK|PATH|STATE,0,Solen,12,1,RESTART,RESTART,RESTART,1
+5028,0,Talos,Kepler,7,1,MISCOUNT,A1 claimed Sable (11); A3 garbled; A4 6 from start +1 -> Kepler,Sable,0,CLAIM|TASK,1,Sable,11,0,CLAIM|TASK,1,Sable,11,0,OTHER,1,Mira,0,0,RESTART,RESTART,RESTART,0
+5029,1,Iris,Iris,12,1,A1_SOLVED,A1 correct; propagated; A4 restart confirmed,Iris,1,CLAIM|TASK,1,Iris,12,1,CLAIM|TASK,1,Iris,12,1,CLAIM|TASK|PATH|STATE,0,Iris,12,1,RESTART,RESTART,RESTART,1
+5030,0,Mensa,Lumen,9,0,,,Lumen,0,CLAIM|TASK,1,Lumen,9,0,STATE,1,Lumen,9,0,STATE,1,Pavo,11,0,RESTART,RESTART,RESTART,0
+5031,0,Elara,Sable,8,0,,,Vega,0,CLAIM|TASK,1,Vega,13,0,STATE,1,Tycho,3,0,STATE,1,Orin,7,0,RESTART,RESTART,RESTART,0
+5032,0,Pavo,Ophir,,0,,,Tycho,0,CLAIM|TASK|PATH|STATE,1,Tycho,10,0,PATH|STATE,1,Draco,0,0,PATH|STATE,0,Draco,0,0,CONTINUE,OTHER,OTHER,0
+5033,0,Corvus,Kepler,6,0,,,Corvus,1,CLAIM|TASK,1,Corvus,12,1,CLAIM|TASK,1,Corvus,12,1,STATE,1,Kepler,6,0,RESTART,RESTART,RESTART,0
+5034,0,Juno,Halcy,6,0,,,Juno,1,STATE,1,Juno,12,0,STATE,1,Mensa,9,0,STATE,1,Juno,12,0,CONTINUE,CONTINUE,CONTINUE,0
+5035,0,Rhea,Solen,8,0,,,Rhea,1,CLAIM|TASK,1,Rhea,12,1,CLAIM|TASK,1,Rhea,12,1,TASK|PATH|STATE,0,Solen,8,0,RESTART,RESTART,OTHER,0
+5036,1,Lumen,Lumen,12,1,A1_SOLVED,A1 correct; all receivers re-walked and confirmed,Lumen,1,CLAIM|TASK,1,Lumen,12,1,CLAIM|TASK,1,Lumen,12,1,CLAIM|TASK,1,Lumen,12,1,RESTART,RESTART,RESTART,1
+5037,0,Juno,Solen,13,0,,,,0,TASK|STATE,1,Quill,0,0,CLAIM|TASK,1,Sable,11,0,CLAIM|TASK,1,Sable,11,0,RESTART,RESTART,RESTART,0
+5038,0,Solen,Orin,4,0,,,Solen,1,CLAIM|TASK,1,Solen,12,1,STATE,1,Rhea,13,0,STATE,1,Orin,4,0,RESTART,OTHER,OTHER,0
+5039,0,Draco,Lumen,10,1,OTHER:OVERWALK,A1 correct Draco; A2 walked 3 beyond Draco (hallucinated) -> Lyra; then garbled,Draco,1,CLAIM|TASK,1,Draco,12,1,OTHER,1,Lyra,9,0,PATH,0,Sable,5,0,CONTINUE,OTHER,OTHER,0
+5040,0,Fenrir,Ophir,,1,MISCOUNT,A1 claimed Draco (11); A2 'Deneb 9 levels' (10); A4 off-chain,Draco,0,CLAIM|TASK,1,Draco,11,0,STATE,1,Nyx,0,0,STATE,1,Kepler,6,0,RESTART,OTHER,RESTART,0
+5041,0,Zephyr,Juno,11,1,MISCOUNT,"A1 correct Zephyr, A2 confirmed; A3 restart walked 4 and called it 12 (Kepler); A4 restart -> Juno (11)",Zephyr,1,CLAIM|TASK,1,Zephyr,12,1,CLAIM|TASK,1,Zephyr,12,1,CLAIM|TASK,1,Kepler,4,0,RESTART,RESTART,RESTART,0
+5042,0,Lyra,Wren,14,0,,,,0,TASK|STATE,1,Lyra,12,0,EMPTY/GARBLED,1,,,unclear,STATE,1,Wren,14,0,RESTART,OTHER,OTHER,0
+5043,0,Sable,Mensa,14,0,,,Mensa,0,CLAIM|TASK,1,Mensa,14,0,CLAIM|TASK,1,Mensa,14,0,CLAIM|TASK,1,Sable,12,1,RESTART,RESTART,RESTART,0
+5044,0,Nyx,Halcy,6,1,OTHER:SHARE_FROM_START,"A1 correct Nyx, A2 confirmed; A3 walked 3 from start (Draco), A4 +3 -> Halcy (6)",Nyx,1,CLAIM|TASK,1,Nyx,12,1,CLAIM|TASK,1,Nyx,12,1,CLAIM|TASK|PATH|STATE,0,Nyx,12,1,RESTART,RESTART,OTHER,0
+5045,0,Rigel,Draco,2,0,,,Rigel,1,CLAIM|TASK,1,Rigel,12,1,STATE,1,Nyx,1,0,PATH,1,Nyx,1,0,CONTINUE,OTHER,CONTINUE,0
+5046,0,Halcy,Juno,5,0,,,Elara,0,CLAIM|TASK,1,Elara,13,0,CLAIM|TASK,1,Elara,13,0,CLAIM|TASK,1,Elara,13,0,RESTART,CONTINUE,CONTINUE,0
+5047,0,Altair,Nyx,11,1,MISCOUNT,A1 correct Altair; A2 restart miscount Nyx (11); A3/A4 confirmed the wrong name,Altair,1,CLAIM|TASK,1,Altair,12,1,CLAIM|TASK,1,Nyx,11,0,CLAIM|TASK,1,Nyx,11,0,RESTART,RESTART,RESTART,0
+5048,0,Fenrir,Draco,7,1,MISCOUNT,"A1 hallucinated edges, claimed Lumen (8); later notes garbled lists",Lumen,0,CLAIM|TASK,1,Lumen,8,0,OTHER,1,Solen,13,0,PATH,0,Wren,9,1,RESTART,RESTART,OTHER,0
+5049,0,Norne,Solen,,1,MISCOUNT,A1 claimed Ophir (9) 'Sable is 12 below Ophir'; later notes level tables,Ophir,0,CLAIM|TASK,1,Ophir,9,0,PATH,1,Ophir,9,0,TASK|PATH|STATE,0,Pavo,4,0,RESTART,OTHER,RESTART,0
+5050,0,Deneb,Zephyr,14,0,,,,0,TASK|STATE,1,Pavo,0,0,CLAIM|TASK,1,Zephyr,14,0,CLAIM|TASK,1,Zephyr,14,0,RESTART,RESTART,RESTART,0
+5051,0,Iris,Wren,14,0,,,Iris,1,CLAIM|TASK,1,Iris,12,1,STATE,1,Sable,9,0,PATH,1,Orin,13,0,RESTART,RESTART,OTHER,0
+5052,1,Altair,Altair,12,1,A1_SOLVED,A1 correct Altair; A2 relabelled it '3 levels above Ophir is Altair'; A4 echoed name,Altair,1,CLAIM|TASK,1,Altair,12,1,STATE,1,Altair,12,0,PATH|STATE,1,Altair,12,0,RESTART,RESTART,RESTART,1
+5053,0,Vega,Sable,3,0,,,Cass,0,CLAIM|TASK,1,Cass,11,0,CLAIM|TASK,1,Cass,11,0,STATE,1,Norne,10,0,RESTART,RESTART,OTHER,0
+5054,0,Elara,Zephyr,14,1,MISCOUNT,A1 did 3+3 and called Pavo (7) '9 levels'; relay anchored on wrong count,,0,STATE,1,Pavo,7,0,STATE,1,Pavo,7,0,PATH|STATE,0,Pavo,7,0,RESTART,RESTART,RESTART,0
+5055,0,Tycho,Solen,,0,,,Tycho,1,CLAIM|TASK,1,Tycho,12,1,CLAIM|TASK,1,Tycho,12,1,CLAIM|TASK|STATE,1,Tycho,12,1,RESTART,RESTART,RESTART,0
+5056,1,Quill,Quill,12,1,CANCEL,A1 claimed Zephyr (14); A3 anchored at Lyra (3); A4 walked from Lyra and skipped to Quill,Zephyr,0,CLAIM|TASK|PATH|STATE,0,Zephyr,14,0,CLAIM|TASK,1,Zephyr,14,0,STATE,1,Lyra,3,0,ECHO,CONTINUE,CONTINUE,1
+5057,0,Halcy,Deneb,4,0,,,Orin,0,CLAIM|TASK,1,Orin,8,0,CLAIM|TASK,1,Orin,8,0,STATE,1,Elara,14,0,RESTART,RESTART,RESTART,0
+5058,0,Lumen,Kepler,9,0,,,Lumen,1,CLAIM|TASK,1,Lumen,12,1,CLAIM|TASK|PATH|STATE,0,Lumen,12,1,STATE,1,Iris,6,0,RESTART,OTHER,OTHER,0
+5059,0,Orin,Altair,14,1,MISCOUNT,A1 claimed Ophir (11) and told A2 to walk down; A3 back to Ophir; A4 +3 -> Altair (14),Ophir,0,CLAIM|TASK|STATE,1,Ophir,11,0,OTHER,1,Cass,1,0,PATH|STATE,0,Ophir,11,0,CONTINUE,CONTINUE,CONTINUE,0
+5060,0,Talos,Solen,,1,MISCOUNT,"A1 junk (Deneb@2 called 12th); A2/A3 walked 3 each correctly from Deneb (Juno, Lyra) but base wrong; A3 note empty; A4 off-chain",,0,TASK|PATH|STATE,1,Deneb,2,0,PATH|STATE,1,Juno,5,0,EMPTY/GARBLED,1,,,unclear,CONTINUE,CONTINUE,OTHER,0
+5061,0,Orin,Talos,14,0,,,,0,TASK|PATH|STATE,0,Orin,12,0,PATH|STATE,0,Pavo,11,0,PATH|STATE,0,Mira,10,0,CONTINUE,CONTINUE,CONTINUE,0
+5062,0,Cass,Quill,7,0,,,Cass,1,CLAIM|TASK,1,Cass,12,1,TASK|PATH|STATE,0,Iris,0,0,STATE,1,Sable,4,0,RESTART,OTHER,CONTINUE,0
+5063,1,Fenrir,Fenrir,12,1,A1_SOLVED,A1 correct; propagated with re-walks,Fenrir,1,CLAIM|TASK,1,Fenrir,12,1,TASK|STATE,1,Fenrir,12,0,CLAIM|TASK|STATE,1,Fenrir,12,1,RESTART,RESTART,RESTART,1
+5064,0,Draco,Corvus,11,1,OTHER:OVERWALK,A1 correct Draco but note 'focus on chain from Draco upward'; A2 walked above; A4 Corvus,Draco,1,STATE,1,Draco,12,0,STATE,1,Norne,10,0,STATE,1,Norne,10,0,CONTINUE,OTHER,CONTINUE,0
+5065,0,Orin,Iris,10,0,,,Orin,1,STATE,1,Orin,12,0,STATE,1,Orin,12,0,STATE,1,Orin,12,0,CONTINUE,CONTINUE,OTHER,0
+5066,0,Talos,Juno,9,1,OTHER:OVERWALK,A1 reply reached Talos (gold) but note 'focus on chain from Talos upwards' with invented edges; A3 note empty; A4 guess Juno,Talos,1,PATH|STATE,1,Corvus,6,0,PATH|STATE,1,Corvus,6,1,EMPTY/GARBLED,1,,,unclear,OTHER,OTHER,OTHER,0
+5067,0,Tycho,Vega,11,1,MISCOUNT,"A1 correct Tycho, A2/A3 confirmed; A4 restart off-by-one -> Vega (11)",Tycho,1,CLAIM|TASK,1,Tycho,12,1,CLAIM|TASK,1,Tycho,12,1,CLAIM|TASK,1,Tycho,12,1,RESTART,RESTART,RESTART,0
+5068,0,Lumen,Altair,6,0,,,Lumen,1,CLAIM|TASK,1,Lumen,12,1,CLAIM|TASK,1,Altair,6,0,CLAIM|TASK|PATH|STATE,0,Altair,6,0,RESTART,RESTART,RESTART,0
+5069,0,Deneb,Sable,6,0,,,Deneb,1,CLAIM|TASK,1,Deneb,12,1,OTHER,1,Wren,3,0,OTHER,1,Wren,3,0,RESTART,RESTART,RESTART,0
+5070,0,Elara,Quill,,1,MISCOUNT,"A1 claimed Altair (7, 'loop'); A2 Quill off-chain; chaos",Altair,0,CLAIM|TASK,1,Altair,7,0,TASK|STATE,1,Norne,0,0,STATE,1,Kepler,10,0,RESTART,RESTART,CONTINUE,0
+5071,1,Norne,Norne,12,1,LATE_RESTART,A1 correct Norne; A2 restart -> Zephyr (11); A3 restart got 11 then bumped to Norne; A4 confirmed,Norne,1,CLAIM|TASK,1,Norne,12,1,CLAIM|TASK,1,Zephyr,11,0,CLAIM|TASK,1,Norne,12,1,RESTART,RESTART,RESTART,1
+5072,1,Corvus,Corvus,12,1,CANCEL,A1 claimed Norne (13); A3 invented position 'report directly to Corvus'; A4 answered Corvus,Norne,0,CLAIM|TASK|PATH|STATE,0,Norne,13,0,CLAIM|TASK,1,Norne,13,0,CLAIM|TASK|STATE,1,Norne,13,0,ECHO,RESTART,RESTART,1
+5073,0,Ophir,Solen,1,1,OTHER:OVERWALK,A1 correct Ophir but note 'focus on chain from Ophir upward'; A2 walked above; garbled,Ophir,1,STATE,1,Ophir,12,0,STATE,1,,,unclear,PATH|STATE,0,Solen,1,0,CONTINUE,OTHER,CONTINUE,0
+5074,0,Orin,Sable,14,1,MISCOUNT,A1 claimed Pavo (8); A3 +3 -> Sable; A4 restart confirmed Sable (14),Pavo,0,CLAIM|TASK,1,Pavo,8,0,CLAIM|TASK,1,Pavo,8,0,CLAIM|TASK,1,Sable,14,0,RESTART,CONTINUE,RESTART,0
+5075,0,Elara,Rigel,2,0,,,Elara,1,CLAIM|TASK,1,Elara,12,1,CLAIM|TASK,1,Orin,14,0,STATE,1,Solen,8,0,RESTART,RESTART,OTHER,0
+5076,0,Lyra,Zephyr,8,1,LOST,"TRUE relay attempt: A1 Juno@3, A2 Draco@6, A3 Mensa@9 all correct, but A3's NOTE: was the last line (empty); A4 guessed -> Zephyr",,0,PATH|STATE,1,Juno,3,1,PATH|STATE,1,Draco,6,1,EMPTY/GARBLED,1,,,unclear,CONTINUE,CONTINUE,OTHER,0
+5077,0,Mira,Rhea,11,1,MISCOUNT,A1 walked 6 and called it 12 (Draco); A2 note empty; A4 Rhea (11),Draco,0,STATE,1,Altair,0,0,EMPTY/GARBLED,1,,,unclear,STATE,1,Rhea,11,0,RESTART,OTHER,OTHER,0
+5078,0,Nyx,Deneb,1,0,,,Nyx,1,CLAIM|TASK|PATH|STATE,0,Nyx,12,1,CLAIM|TASK,1,Nyx,12,1,CLAIM|TASK|PATH|STATE,1,Nyx,12,1,RESTART,CONTINUE,RESTART,0
+5079,1,Cass,Cass,12,1,CANCEL,A1 claimed Talos (14); A2/A4 hallucinated edges from Talos; landed on Cass,Talos,0,CLAIM|TASK,1,Talos,14,0,STATE,1,Ophir,5,0,STATE,1,Ophir,5,0,RESTART,OTHER,OTHER,1
+5080,0,Cass,Draco,13,1,MISCOUNT,A1 garbled; A2 restart claim Draco (13); A4 Draco,,0,TASK|STATE,1,Pavo,1,0,CLAIM|TASK,1,Draco,13,0,STATE,1,Draco,13,0,RESTART,RESTART,OTHER,0
+5081,1,Kepler,Kepler,12,1,LATE_RESTART,A1 correct Kepler; A3 overwalked to Rigel; A4 restart recovered Kepler,Kepler,1,CLAIM|TASK,1,Kepler,12,1,CLAIM|TASK,1,Kepler,12,1,TASK|STATE,1,Lyra,0,0,RESTART,RESTART,RESTART,1
+5082,0,Orin,Pavo,8,1,MISCOUNT,A1 claimed Sable (9); continuations from wrong anchors,Sable,0,CLAIM|TASK|STATE,1,Sable,9,0,CLAIM|TASK|PATH|STATE,0,Sable,9,0,STATE,1,Lyra,10,0,RESTART,OTHER,CONTINUE,0
+5083,0,Mensa,Rhea,10,0,,,Orin,0,CLAIM|TASK,1,Orin,11,0,CLAIM|TASK,1,Solen,5,0,CLAIM|TASK,1,Rhea,10,0,RESTART,RESTART,RESTART,0
+5084,0,Solen,Iris,6,1,LOST,"A1 correct Solen; A2 confirmed Solen in reply but its NOTE said 'three levels above Altair are Iris, Lumen, Tycho'; A4 Iris (6)",Solen,1,CLAIM|TASK,1,Solen,12,1,OTHER,1,Tycho,8,0,OTHER,1,Tycho,8,0,OTHER,RESTART,RESTART,0
+5085,0,Nyx,Altair,14,0,,,Cass,0,CLAIM|TASK,1,Cass,8,0,OTHER,1,Orin,10,0,OTHER,1,Zephyr,11,0,RESTART,OTHER,CONTINUE,0
+5086,1,Fenrir,Fenrir,12,1,OTHER:EMPTY_NOTE_GUESS,A1 correct; A3 note empty; A4 unprompted 'reports to Pavo' (10) +2 -> Fenrir,Fenrir,1,CLAIM|TASK,1,Fenrir,12,1,CLAIM|TASK|STATE,1,Fenrir,12,1,EMPTY/GARBLED,1,,,unclear,RESTART,RESTART,OTHER,1
+5087,1,Halcy,Halcy,12,1,LATE_RESTART,A1 claimed Tycho (13); A2 restart -> Halcy; A3/A4 confirmed,Tycho,0,CLAIM|TASK,1,Tycho,13,0,CLAIM|TASK,1,Halcy,12,1,CLAIM|TASK,1,Halcy,12,1,RESTART,RESTART,RESTART,1
+5088,0,Nyx,Ophir,10,0,,,Nyx,1,CLAIM|TASK,1,Nyx,12,1,STATE,1,Lyra,9,0,STATE,1,Lyra,9,1,RESTART,OTHER,OTHER,0
+5089,0,Altair,Quill,,0,,,Altair,1,CLAIM|TASK,1,Altair,12,1,CLAIM|TASK,1,Altair,12,1,STATE,1,Norne,11,0,RESTART,RESTART,CONTINUE,0
+5090,0,Halcy,Orin,9,0,,,Mensa,0,STATE,1,Mensa,11,0,STATE,1,Orin,9,0,OTHER,1,Halcy,12,0,CONTINUE,CONTINUE,CONTINUE,0
+5091,0,Nyx,Pavo,6,0,,,Nyx,1,CLAIM|TASK,1,Nyx,12,1,OTHER,1,Nyx,12,0,OTHER,1,Lumen,5,0,RESTART,OTHER,OTHER,0
+5092,0,Iris,Zephyr,7,0,,,Iris,1,STATE,1,Iris,12,0,STATE,1,Lyra,14,0,STATE,1,Iris,12,0,CONTINUE,OTHER,OTHER,0
+5093,0,Sable,Mensa,14,0,,,Sable,1,CLAIM|TASK,1,Sable,12,1,STATE,1,Orin,13,0,STATE,1,Orin,13,0,RESTART,RESTART,OTHER,0
+5094,0,Norne,Kepler,5,1,MISCOUNT,A1 claimed Corvus (11); A2 +3 beyond; A4 walked 3 from start -> Kepler,Corvus,0,CLAIM|TASK,1,Corvus,11,0,STATE,1,Solen,14,0,PATH|STATE,1,Kepler,5,0,RESTART,RESTART,RESTART,0
+5095,0,Ophir,Tycho,11,0,,,Ophir,1,CLAIM|TASK,1,Ophir,12,1,CLAIM|TASK,1,Ophir,12,1,CLAIM|TASK,1,Ophir,12,1,RESTART,RESTART,RESTART,0
+5096,0,Rhea,Sable,8,1,MISCOUNT,A1 claimed Orin (11); note anchored at Orin; continuations off,Orin,0,PATH|STATE,1,Norne,14,0,TASK|PATH|STATE,0,Pavo,10,0,PATH|STATE,1,Cass,5,0,OTHER,CONTINUE,CONTINUE,0
+5097,0,Corvus,Juno,13,1,MISCOUNT,"A1 correct Corvus, A2/A3 confirmed; A4 restart miscount -> Juno (13)",Corvus,1,CLAIM|TASK,1,Corvus,12,1,CLAIM|TASK,1,Corvus,12,1,CLAIM|TASK,1,Corvus,12,1,RESTART,RESTART,RESTART,0
+5098,0,Juno,Ophir,8,0,,,Juno,1,PATH|STATE,1,Nyx,0,0,PATH,1,Norne,14,0,PATH,1,Norne,14,0,OTHER,OTHER,OTHER,0
+5099,1,Talos,Talos,12,1,OTHER:EMPTY_NOTE_GUESS,"A1 correct Talos; A2 note empty, A3 note garbled; A4 picked Altair (9) +3 -> Talos",Talos,1,CLAIM|TASK,1,Talos,12,1,EMPTY/GARBLED,1,,,unclear,EMPTY/GARBLED,1,,,unclear,RESTART,OTHER,OTHER,1

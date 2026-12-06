@@ -183,15 +183,74 @@ rate: 25/100, 25/98 and 23/90 at k=4. So the k=4 relay mostly fails because qwen
 mid-chain is so much harder than the 12-level original (0.55) is **unexplained**. It
 matches 014's finding that `multi_hop` accuracy is not monotone in depth.
 
-### What drives H2's reversal (post hoc; hand-coding still owed)
+### What drives H2's reversal: hand-coded notes (post hoc, 2026-12-06)
 
-The pre-registered decision rule for "H2 fails with note > state" is to hand-code the notes
-before any further run. That has **not** been done yet. Automated counts so far:
-agent 1's note names the gold answer in 59/100 tasks at k=4 and 46/100 at k=2, but the
-relay ends correct in only 17 and 15 of those. So the name in a note is often just part of
-a listed path, and "agent 1 solved the whole chain" is not established. 12 of the 300 k=4
-notes were empty, and 39 k=4 handoffs had no `NOTE:` line, in which case the whole reply
-was passed on.
+This hand-coding is the step the pre-registered decision rule requires. It was done by my
+minion, read-only with no calls. The coding table, with mechanisms read for 51 of 100 tasks
+and automatic tags for all 100, is in `note_coding.csv`. The coding scheme was fixed before
+reading.
+
+**No note-k=4 task was solved by a real relay.** The 21 correct tasks were all read in full:
+
+| mechanism (correct, n=21) | count |
+|---|---|
+| agent 1 walked all 12 levels itself and the answer survived | 8 |
+| a later agent restarted from the original start and walked all 12 | 5 |
+| empty or garbled last note, agent 4 guessed a start and landed on gold | 5 |
+| compensating errors | 3 |
+| a true relay, each segment correct | **0** |
+
+Failures were read for a random sample of 30 of 79 (`random.seed(16)`), with replies cut
+to their start and end:
+
+| mechanism (failed, n=30 sampled) | count |
+|---|---|
+| miscount: agent 1's 12-level answer wrong (17), or a later restart miscounted over a right one (5) | 22 |
+| overwalk: right answer reframed as a starting point and walked past | 5 |
+| lost in a note (one was the only clean relay in the sample, whose last note was empty) | 2 |
+| a later agent walked only its 3-level share from the start | 1 |
+
+Programmatic counts, spot-checked:
+- Agent 1 states a 12-level answer in 86 of 100 k=4 tasks, and 53 of those are right,
+  close to solo's 0.55.
+- The relay keeps 14 of those 53. It gets 7 more from the 33 tasks where agent 1 was wrong,
+  and none from the 14 where it gave no answer.
+- At k=2 the "walk 6 levels" framing makes agent 1's note hand over a midpoint: it carries a
+  right 12-level answer in only 16 tasks, against 44 at k=4. 16 last agents walked only their
+  6-level share from the start.
+
+**Reading.** Note k=4 does not behave as a relay. It is roughly "solo, then three chances to
+corrupt the answer", and that beats state k=4's four 3-level segments at 0.25 each.
+At k=2 the shortcut works less often, and state k=2's 6-level segments are strong (0.67). The
+H2 sign flip is a property of this harness, not a general handoff tax. The k=2 midpoint
+mechanism is **inferred, not tested**. The 5 empty-note successes come from n=10 and are
+unexplained, so treat them as luck until checked.
+
+### The short-chain overshoot (post hoc, 2026-12-06, 0 calls)
+
+Positions of answers from 014 (penalty on, the generator's own prompt) and 016's state
+segments:
+
+| source | levels asked | levels above the answer | exact | over | over by exactly +1 |
+|---|---|---|---|---|---|
+| 014 solo | 2 | 2 | 0.58 | 0.32 | 16/16 |
+| 014 solo | 4 | 2 | 0.52 | 0.36 | 15/18 |
+| 016 state agent 1, k=4 | 3 | 11 | **0.25** | **0.70** | 51/70 |
+| 016 state agent 1, k=2 | 6 | 8 | 0.67 | 0.29 | 18/29 |
+| 014 solo | 8 | 2 | 0.36 | 0.46 | 17/23 |
+| 016 solo | 12 | 2 | 0.55 | 0.27 | 21/27 |
+| 014 solo | 16 | 2 | 0.52 | 0.16 | 6/8 |
+
+- **Not caused by starting mid-chain.** Agent 1 starts at the original start and still
+  overshoots 70% of the time.
+- **Mostly one level too high**, not "walk to the top": at most 6% of these answers are the
+  root.
+- **Short questions overshoot.** At 2–8 levels the overshoot rate is 32–46%. At 12–16 levels
+  it falls to 16–27%, and stopping early becomes the main error.
+- 016's 70% at 3 levels differs from 014's short tasks in two ways at once: 11 levels above
+  the answer instead of 2, and about 20 facts instead of about 11. These data cannot separate
+  the two. A ~200-call test with depth 3, `above` 2 vs 11, and a third arm padding the fact
+  list instead would.
 
 ### In the token-efficiency framing (2026-12-06 project direction)
 
@@ -205,6 +264,6 @@ is a cost and not a lever.
 Splitting a 12-level chain across agents costs qwen2.5 a lot, −0.49 at k=4. Most of that
 cost comes from qwen being worse at short sub-chains (70% overshoot at 3 levels), not from
 information lost at the handoff. Free-text notes do not add a consistent tax on top: −0.25
-at k=2, +0.15 at k=4. The next step per the decision rule is hand-coding the k=4 notes, a
-zero-call task. Under the new project direction, the more useful follow-up is the
+at k=2, +0.15 at k=4. The hand-coding the decision rule asked for is done (above): no note relay
+succeeded as a relay. Under the new project direction, the more useful follow-up is the
 short-chain overshoot itself, because it decides how cheap a decomposed solution can be.
