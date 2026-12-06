@@ -12,7 +12,7 @@ Running list. Add freely; mark ones that become experiments with their experimen
 - What is the actual marginal value of a critic pass? Hypothesis: it helps on tasks with a verifiable oracle
   and *hurts* on open-ended generation, where it regresses toward blandness.
 - Context window vs. retrieval: at what task length does packing the window lose to targeted retrieval?
-- Is there a measurable "handoff tax" per agent boundary — information lost when one agent summarizes for another?
+- **[016]** Is there a measurable "handoff tax" per agent boundary — information lost when one agent summarizes for another?
   If so, it should be measurable as accuracy decay vs. number of hops on a task with a known answer chain.
 
 ## Model-to-role fit
