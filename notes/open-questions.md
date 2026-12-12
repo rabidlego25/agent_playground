@@ -150,8 +150,8 @@ Open:
 - **[010] ~~The deliberation line has a deployable rule~~ — retracted 2026-11-29.** The
   +0.101 came from scoring against the panel's vote, not gold. Corrected: +0.043 pooled over
   always-deliberate, +0.009 on the 001 hold-out, +0.020 over a free round-one vote. Open
-  again, and needs a pre-registered test on fresh seeds before it is cited (see the
-  2026-11-29 audit entry below).
+  again, and needs a pre-registered test on the held-out seeds 9000–9399 before it is cited
+  (see "Confirm post-hoc rules on fresh seeds" in `CLAUDE.md`).
 - **[010 opens]** Agreement predicts correctness because wrong answers are diverse and right
   ones concentrate — it survives even in 008/009's selected blocks (AUC 0.810), so it is not
   task-difficulty clustering. That predicts the signal **weakens on tasks with few plausible
