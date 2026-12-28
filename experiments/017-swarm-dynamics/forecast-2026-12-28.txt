@@ -1,0 +1,19 @@
+017a: 97 tasks, solo 0.609
+017b: 20 tasks, solo 0.560, seeds [5007, 5036, 5041, 5052, 5069, 5070, 5077, 5079, 5081, 5086, 5097, 5105, 5108, 5110, 5143, 5147, 5157, 5180, 5186, 5193]
+
+kernel, 1112 events: a, b, J, g = [0.19 0.36 2.77 0.38]; two-peer call mean 6.1 s, tokens in/out [426. 100.]
+
+one-step D = P(correct | all shown right) - P(correct | all shown wrong), hidden, 017a tasks: 0.606
+
+forecast on 017b's tasks: gap between starts, rounds 1-4 [round-4 range over 95% of simulated 20-task runs]
+  fitted kernel, own answer hidden     D=0.60  [0.6  0.36 0.21 0.13]  [0.00, 0.24]  CI half-width 0.12  P(CI upper < 0.35)=0.95
+  J x2 (near lock-in)                  D=0.88  [0.88 0.78 0.68 0.6 ]  [0.47, 0.71]  CI half-width 0.12  P(CI upper < 0.35)=0.00
+  fitted + own answer worth one peer   D=0.78  [0.78 0.61 0.48 0.38]  [0.24, 0.51]  CI half-width 0.13  P(CI upper < 0.35)=0.01
+  fitted + own answer worth two peers  D=0.88  [0.88 0.79 0.71 0.63]  [0.52, 0.74]  CI half-width 0.11  P(CI upper < 0.35)=0.00
+  kernel uncertainty on the hidden round-4 gap: 95% [0.07 0.19]
+
+017a detectable effect at 80% power, 97.5% CIs (independent Bernoulli calls)
+  H1  D_self - D_hidden            0.14
+  H2  weight_self - weight_peer    0.15
+
+calls: 017a 2231, 017b 2560

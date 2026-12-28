@@ -153,6 +153,8 @@ Open:
   again, and needs a pre-registered test on fresh seeds before it is cited (see the
   2026-11-29 audit entry below). **2026-12-28:** the gate gains as much by redrawing (+0.079) as
   by revising (+0.074), and the right/wrong asymmetry is regression to the mean.
+- **[017]** No revising agent in 001–009 was shown its own previous answer. Does showing it
+  change how strongly agents follow each other, and does a swarm then lock in a wrong start?
 - **[010 opens]** Agreement predicts correctness because wrong answers are diverse and right
   ones concentrate — it survives even in 008/009's selected blocks (AUC 0.810), so it is not
   task-difficulty clustering. That predicts the signal **weakens on tasks with few plausible
