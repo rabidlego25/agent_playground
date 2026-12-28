@@ -1,6 +1,6 @@
 # 017 — Does a swarm forget a bad start, and does showing agents their own answer change that?
 
-**Status:** pre-registered 2026-12-28, before any model call. `run.py` follows in its own commit.
+**Status:** pre-registered 2026-12-28, before any model call. 017a started 2026-12-28.
 
 ## Question
 
@@ -193,3 +193,10 @@ Outcome: **G4**, the round-4 gap in mean agent accuracy between the two starts, 
    commit it before any analysis call. The smoke test also replaces the time estimates, which come
    from September's 6.1 s per two-peer call.
 3. Run 017a, commit the frozen forecast, then run 017b.
+
+## Smoke test (2 tasks outside both sets, not analysed)
+
+2026-12-28, seeds 5004 and 5013, 110 calls, 0 errors, 0 format misses, 0 cap-bound, largest prompt
+894 tokens. 5.6 s per 017a call and 4.8 s per 017b call, so about 3.5 h each. These tasks have only
+two distinct texts per side, so prompts repeat a text here; the analysis tasks do not allow that.
+The analysis was also run end to end on a simulated model with known effects and recovered them.
