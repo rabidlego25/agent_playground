@@ -7,6 +7,10 @@ Schema: `experiments/ASSESS-TEMPLATE.md`. Written for a model with no access to 
 > gate adds **+0.043** [+0.014, +0.072] pooled, **+0.009** [−0.031, +0.048] on the 001
 > hold-out, and +0.020 over a free round-one vote. P(wrong | all peers agree) is **0.148**, not
 > 0.032. The claim is not established. Corrected tables: `experiments/010-gating/README.md`.
+>
+> **Second correction 2026-12-28.** Agents were never shown their own round-one answer, and the
+> right/wrong split in §5 is matched by a fresh redraw with no peers (−0.291 / +0.450 against
+> −0.267 / +0.492). It is regression to the mean, not an effect of deliberation.
 
 ## 1. Claim
 

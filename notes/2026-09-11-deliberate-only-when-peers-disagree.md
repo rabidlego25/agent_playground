@@ -5,6 +5,9 @@
 > +0.043 pooled, +0.009 on the 001 hold-out, +0.020 over a free round-one vote, and
 > P(wrong | all peers agree) is 0.148. The rule is not established. See
 > `experiments/010-gating/README.md` for the corrected table. Text below is superseded.
+>
+> **2026-12-28:** the "Why" section fails too. Agents never saw their own round-one answer, and
+> a fresh redraw reproduces the right/wrong split without peers. See the second correction there.
 
 **2026-09-11, from 010.** No new model calls: 1,170 measured instances recovered from
 `001_deliberate` and `004_deliberate`, where three qwen2.5 agents exchanged round-one answers
