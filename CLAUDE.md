@@ -6,6 +6,8 @@ about how agents perform best in workflows. Not a product. Started 2026-08-29.
 
 ## Layout
 
+- `INDEX.md` — start here for findings. Then `topics/` (generated), then each experiment's `SUMMARY.md`,
+  then its README. Read only as far down as the question needs.
 - `experiments/` — one directory per experiment, named `NNN-slug/` (e.g. `001-role-specialization/`).
   Each contains `README.md` (hypothesis, method, result), the code, and a `runs/` dir.
 - `benchmarks/` — benchmark harnesses and analyses of existing suites (SWE-bench, GAIA, τ-bench, etc.).
@@ -45,7 +47,10 @@ about how agents perform best in workflows. Not a product. Started 2026-08-29.
   An experiment that only replicates should say so and justify itself as a replication.
 - **Confirm post-hoc rules on fresh seeds.** Seeds 5000–5194 have been reused by every
   experiment since 001 and every rule found by inspection was found on them. Held-out
-  confirmation seeds are `9000–9399` (locked 2026-11-29, unused); do not explore on them.
+  confirmation seeds are `9000–9399` (locked 2026-11-29); do not explore on them. As of 2026-12-28
+  only `9080–9099` and `9300–9399` are unused (013, 014 and 015 used the rest).
+- **Every experiment has a `SUMMARY.md`**, one page, current findings only, with a "Do not claim"
+  section. After changing one, run `uv run lib/build_index.py`.
 
 ## Constraints
 
