@@ -1,6 +1,6 @@
 # 017 — Does a swarm forget a bad start, and does showing agents their own answer change that?
 
-**Status:** pre-registered 2026-12-28, before any model call. 017a started 2026-12-28.
+**Status:** pre-registered 2026-12-28, before any model call. 017a complete 2026-12-28; 017b pending.
 
 ## Question
 
@@ -200,3 +200,27 @@ Outcome: **G4**, the round-4 gap in mean agent accuracy between the two starts, 
 894 tokens. 5.6 s per 017a call and 4.8 s per 017b call, so about 3.5 h each. These tasks have only
 two distinct texts per side, so prompts repeat a text here; the analysis tasks do not allow that.
 The analysis was also run end to end on a simulated model with known effects and recovered them.
+
+## Result of 017a (2026-12-28)
+
+97 tasks, 2,231 calls, 1 format miss, 0 cap-bound. Full table: `report-a-2026-12-28.txt`.
+
+| Quantity | Estimate | CI |
+|---|---|---|
+| D hidden | +0.595 | [+0.515, +0.667], 95% |
+| D self | +0.636 | [+0.550, +0.718], 95% |
+| **H1:** D self − D hidden | +0.041 | [−0.069, +0.151], 97.5% |
+| W self | +0.552 | [+0.486, +0.620], 95% |
+| W peer | +0.402 | [+0.337, +0.471], 95% |
+| **H2:** W self − W peer | +0.150 | [+0.056, +0.243], 97.5% |
+
+- **Anchor passed:** hidden D is 0.595 against 0.606, so the 0.13 forecast stands.
+- **H1 not confirmed.** Showing an agent its own answer did not clearly strengthen coupling. An
+  increase of up to about 0.15 is not ruled out.
+- **H2 confirmed.** The same text counts for more when it is labelled the agent's own.
+- **Descriptive:** the label acts mostly on wrong answers. Averaged over peer mixes, accuracy after a
+  wrong own answer was 0.302 labelled "yours" and 0.426 labelled as a peer's; after a right one,
+  0.855 and 0.828. With two right peers, agents recovered from a wrong answer 0.433 of the time when
+  it was theirs and 0.639 when it was a peer's.
+
+**Frozen forecast for 017b** (`forecast-017b.json`, round-4 gap): hidden 0.114, self 0.180.
