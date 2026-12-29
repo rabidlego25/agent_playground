@@ -1,7 +1,7 @@
 # 019: Does the decider count heads or evidence?
 
 Topics: peers
-Status: pre-registered 2026-12-29, running
+Status: pre-registered 2026-12-29, reports done, deciders restarting on V100 GPUs
 Question: Does a deciding agent follow eight colleagues over one, and does it still do so when told the eight share one source?
 Answer: No result yet.
 

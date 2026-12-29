@@ -105,6 +105,13 @@ computed. Sound reports are kept; the rest are rewritten with a private note tha
 `reports-v3.jsonl` and write `decide-v3-*.jsonl`. `decide-qwen2.5.jsonl` holds the stopped run and is not analysed.
 Side effect: a sound wrong report now errs only in its count. Hypotheses, cells and thresholds are unchanged.
 
+**Third amendment, 2026-12-29, after 38 of 96 puzzles of qwen2.5 7B on the v3 reports.** The Mac run was stopped to move
+all deciders to NVIDIA V100 GPUs. The suspicion gate on the v3 reports had passed narrowly: 0.575 [0.500, 0.650], 60 pairs. Every decider
+starts from the first puzzle on the new machine, so no model mixes machines. The 38 Mac puzzles
+(`runs/mac-decide-v3-qwen2.5.jsonl`) are used only to check that the two machines agree: accuracy pooled over all 14
+calls, same puzzles. Investigate before running other models if the paired 95% CI excludes 0 or the gap exceeds
+0.08. No pull has been computed. Hypotheses, cells and thresholds are unchanged.
+
 ## Decision rule, stated now
 
 - **H1 and H2 pass:** C weighs shared origin to some degree. pull(source) says how much is left.
