@@ -22,3 +22,4 @@ Answer: It depends on the model. mistral 7B and qwen2.5 14B follow eight strongl
 
 ## More detail
 - `README.md`; `post_hoc.py` for checks added after the plan
+- `do-ai-models-follow-the-crowd-2026-12-29.pdf`: three pages in plain language
