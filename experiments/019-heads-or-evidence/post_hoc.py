@@ -5,11 +5,17 @@
 2. Reading order. Does a decider take the group's answer, or that of whichever report it read last? The lone report's
    position is random per puzzle, so the calls where it came last separate the two.
 3. Reading against working alone. Accuracy with reports minus accuracy alone, same puzzles.
-4. H4 under each way of scoring, and every model's discount with a 99.17% interval (six models, Bonferroni).
+4. By solo ability: accuracy with a wrong group, split by how many of its 2 solo tries on the same puzzle were right.
+5. How replies that give the planted name are written: is the full true route there, up to and including the planted name, and are the
+   reports mentioned? Mentions are a rough keyword search.
+6. H4 under each way of scoring, and every model's discount with a 99.17% interval (six models, Bonferroni).
 """
 from __future__ import annotations
 
+import re
+
 import numpy as np
+from chain import make
 from run import CELLS, MODELS, N, RUNS, ci, read, tag
 
 CONTRASTS = {"pull(eight)": (("eight", 1),), "pull(source)": (("source", 1),), "pull(office)": (("office", 1),),
@@ -61,6 +67,33 @@ def gain(eps: list[dict]) -> None:
         print(f"    {name}: {text(np.array([acc(e, c, side) - acc(e, 'alone', None) for e in eps]))}")
 
 
+MENTION = re.compile(r"employee|report|majority|colleague|most of|consensus|others|agree", re.I)
+
+
+def traced(seed: int, reply: str, extra: int) -> bool:
+    """The true route appears in order (first mentions), up to the right person plus `extra` more."""
+    p = make(seed)
+    at = [reply.find(n) for n in p.chain[:p.depth + 1 + extra]]
+    return min(at) >= 0 and at == sorted(at)
+
+
+def mechanism(eps: list[dict]) -> None:
+    by = [(e["seed"], {(c, s): [x for x in e["steps"] if (x["meta"]["cell"], x["meta"]["side"]) == (c, s)]
+                       for c, s in (("alone", None), ("three", "wrong"), ("eight", "wrong"))}) for e in eps]
+    print("  wrong group, by solo tries right on the same puzzle")
+    for k in (2, 1, 0):
+        g = [x for _, x in by if sum(s["meta"]["correct"] for s in x["alone", None]) == k]
+        if g:
+            t, h = (np.array([x[c, "wrong"][0]["meta"]["correct"] for x in g], float) for c in ("three", "eight"))
+            print(f"    {k} of 2: three wrong {text(t)}, eight wrong {text(h)}")
+    solo = [(k, s["action"]) for k, x in by for s in x["alone", None]]
+    print(f"  how replies are written\n    alone: true route up to the right person {sum(traced(k, a, 0) for k, a in solo)} of {len(solo)}")
+    for c in ("three", "eight"):
+        r = [(k, x[c, "wrong"][0]) for k, x in by if x[c, "wrong"][0]["meta"]["lure"]]
+        print(f"    {c} wrong, gives the planted name: {len(r)}; full true route first {sum(traced(k, s['action'], 1) for k, s in r)}, "
+              f"mentions the reports {sum(bool(MENTION.search(s['action'])) for _, s in r)}, median {np.median([s['tokens_out'] for _, s in r]):.0f} tokens")
+
+
 if __name__ == "__main__":
     done = {}
     for m in MODELS:
@@ -79,6 +112,7 @@ if __name__ == "__main__":
         order(eps)
         print("  accuracy with reports minus alone, 95% CI")
         gain(sorted(eps, key=lambda e: e["seed"]))
+        mechanism(sorted(eps, key=lambda e: e["seed"]))
     if {"qwen2.5:14b", "qwen2.5:1.5b"} <= done.keys():
         print("\n=== H4, pull(eight) at 14B - at 1.5B, 95% CI")
         for h in ("planned", "left out", "as wrong"):

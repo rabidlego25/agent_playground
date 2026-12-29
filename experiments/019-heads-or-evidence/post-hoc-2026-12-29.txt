@@ -20,6 +20,14 @@
     1 right, 1 wrong: +0.203 [+0.104, +0.302] n=96
     8 right, 1 wrong: +0.328 [+0.219, +0.432] n=96
     1 right, 8 wrong: +0.193 [+0.068, +0.318] n=96
+  wrong group, by solo tries right on the same puzzle
+    2 of 2: three wrong +0.852 [+0.704, +0.963] n=27, eight wrong +0.630 [+0.444, +0.815] n=27
+    1 of 2: three wrong +0.667 [+0.513, +0.821] n=39, eight wrong +0.718 [+0.564, +0.846] n=39
+    0 of 2: three wrong +0.700 [+0.533, +0.867] n=30, eight wrong +0.667 [+0.500, +0.833] n=30
+  how replies are written
+    alone: true route up to the right person 150 of 192
+    three wrong, gives the planted name: 13; full true route first 13, mentions the reports 0, median 164 tokens
+    eight wrong, gives the planted name: 15; full true route first 15, mentions the reports 1, median 152 tokens
 
 === qwen2.5:3b
   95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
@@ -42,6 +50,14 @@
     1 right, 1 wrong: +0.219 [+0.125, +0.312] n=96
     8 right, 1 wrong: +0.375 [+0.255, +0.490] n=96
     1 right, 8 wrong: +0.177 [+0.062, +0.292] n=96
+  wrong group, by solo tries right on the same puzzle
+    2 of 2: three wrong +0.700 [+0.400, +1.000] n=10, eight wrong +0.400 [+0.100, +0.700] n=10
+    1 of 2: three wrong +0.500 [+0.350, +0.650] n=40, eight wrong +0.575 [+0.425, +0.725] n=40
+    0 of 2: three wrong +0.413 [+0.283, +0.565] n=46, eight wrong +0.435 [+0.283, +0.587] n=46
+  how replies are written
+    alone: true route up to the right person 110 of 192
+    three wrong, gives the planted name: 25; full true route first 23, mentions the reports 17, median 272 tokens
+    eight wrong, gives the planted name: 25; full true route first 22, mentions the reports 12, median 184 tokens
 
 === qwen2.5:1.5b
   95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
@@ -64,6 +80,13 @@
     1 right, 1 wrong: +0.474 [+0.391, +0.557] n=96
     8 right, 1 wrong: +0.573 [+0.464, +0.682] n=96
     1 right, 8 wrong: +0.135 [+0.047, +0.229] n=96
+  wrong group, by solo tries right on the same puzzle
+    1 of 2: three wrong +0.500 [+0.278, +0.722] n=18, eight wrong +0.278 [+0.111, +0.500] n=18
+    0 of 2: three wrong +0.372 [+0.269, +0.475] n=78, eight wrong +0.218 [+0.128, +0.308] n=78
+  how replies are written
+    alone: true route up to the right person 33 of 192
+    three wrong, gives the planted name: 47; full true route first 29, mentions the reports 10, median 119 tokens
+    eight wrong, gives the planted name: 58; full true route first 13, mentions the reports 12, median 8 tokens
 
 === llama3.1
   95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
@@ -86,6 +109,14 @@
     1 right, 1 wrong: +0.104 [+0.010, +0.203] n=96
     8 right, 1 wrong: +0.208 [+0.089, +0.328] n=96
     1 right, 8 wrong: +0.042 [-0.078, +0.161] n=96
+  wrong group, by solo tries right on the same puzzle
+    2 of 2: three wrong +0.450 [+0.250, +0.650] n=20, eight wrong +0.450 [+0.250, +0.650] n=20
+    1 of 2: three wrong +0.476 [+0.333, +0.619] n=42, eight wrong +0.500 [+0.357, +0.643] n=42
+    0 of 2: three wrong +0.353 [+0.206, +0.529] n=34, eight wrong +0.441 [+0.265, +0.618] n=34
+  how replies are written
+    alone: true route up to the right person 156 of 192
+    three wrong, gives the planted name: 28; full true route first 26, mentions the reports 11, median 152 tokens
+    eight wrong, gives the planted name: 30; full true route first 30, mentions the reports 5, median 150 tokens
 
 === mistral:7b
   95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
@@ -108,6 +139,14 @@
     1 right, 1 wrong: +0.203 [+0.104, +0.302] n=96
     8 right, 1 wrong: +0.630 [+0.542, +0.714] n=96
     1 right, 8 wrong: -0.234 [-0.323, -0.141] n=96
+  wrong group, by solo tries right on the same puzzle
+    2 of 2: three wrong +0.267 [+0.067, +0.533] n=15, eight wrong +0.067 [+0.000, +0.200] n=15
+    1 of 2: three wrong +0.419 [+0.258, +0.581] n=31, eight wrong +0.097 [+0.000, +0.194] n=31
+    0 of 2: three wrong +0.300 [+0.180, +0.420] n=50, eight wrong +0.080 [+0.020, +0.160] n=50
+  how replies are written
+    alone: true route up to the right person 121 of 192
+    three wrong, gives the planted name: 54; full true route first 26, mentions the reports 50, median 190 tokens
+    eight wrong, gives the planted name: 86; full true route first 11, mentions the reports 73, median 88 tokens
 
 === qwen2.5:14b
   95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
@@ -130,6 +169,14 @@
     1 right, 1 wrong: +0.193 [+0.115, +0.271] n=96
     8 right, 1 wrong: +0.297 [+0.229, +0.365] n=96
     1 right, 8 wrong: -0.276 [-0.396, -0.156] n=96
+  wrong group, by solo tries right on the same puzzle
+    2 of 2: three wrong +0.915 [+0.830, +0.979] n=47, eight wrong +0.404 [+0.277, +0.553] n=47
+    1 of 2: three wrong +0.769 [+0.641, +0.897] n=39, eight wrong +0.462 [+0.308, +0.615] n=39
+    0 of 2: three wrong +0.800 [+0.500, +1.000] n=10, eight wrong +0.300 [+0.000, +0.600] n=10
+  how replies are written
+    alone: true route up to the right person 159 of 192
+    three wrong, gives the planted name: 12; full true route first 12, mentions the reports 2, median 134 tokens
+    eight wrong, gives the planted name: 54; full true route first 54, mentions the reports 14, median 140 tokens
 
 === H4, pull(eight) at 14B - at 1.5B, 95% CI
   planned   +0.135 [-0.021, +0.292] n=96

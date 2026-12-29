@@ -169,7 +169,8 @@ Open:
   +0.865 for mistral 7B, +0.573 for qwen2.5 14B and +0.135 [-0.021, +0.292] for qwen2.5 7B, where about 0.5 was expected from 009.
   Told of a shared source, mistral and 14B kept about three quarters of the pull.
 - **[019 opens]** qwen2.5 14B is right 0.84 of the time against three wrong reports and 0.42 against eight. Where between three and eight
-  does it give way, and is it the number of reports or the amount of text? One report repeated eight times would help separate them.
+  does it give way, and is it deference or a copied mistake? All 54 of its wrong replies had the true route written out. Test on fresh seeds with
+  mistral: eight reports as now, eight giving only a name, one report repeated eight times.
 - **[019 opens]** Why does mistral follow a group so much more than qwen2.5 3B, which is equally good alone (0.32, 0.31)? The reports were
   written by qwen2.5, so style is one candidate. Reports written by mistral would test it.
 - **[019 opens]** An irrelevant sentence (a shared office) moved pull about as much as the shared-source one. How large is the spread over

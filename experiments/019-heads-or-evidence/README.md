@@ -192,11 +192,37 @@ with separate code).
   mistral's holds either way (+0.271 and +0.177, both intervals above 0).
 - **Reading order.** The swayed models are not just repeating the last report. When the lone report came last, mistral still gave the group's
   name in 0.97 of 60 calls and 14B in 0.75 (0.73 when it came earlier).
-- **How 14B goes wrong.** In 4 of its 54 planted answers with eight wrong reports, read at random, it listed the route correctly and then named the
-  person one step too far, as the reports do. Four replies are an illustration, not a rate.
+- **Swayed on puzzles it can solve.** On the 47 puzzles 14B got right in both solo tries, it was right 0.915 [0.830, 0.979] of the time against three
+  wrong reports and 0.404 [0.277, 0.553] against eight. mistral was at 0.08 or so against eight whether or not it could solve the puzzle alone.
+- **How the wrong replies are written**, eight wrong reports, replies that give the planted name:
+
+  | model | replies | full true route written out first | mention the reports (keyword search) | median tokens |
+  |---|---|---|---|---|
+  | mistral 7B | 86 | 11 | 73 | 88 |
+  | qwen2.5 14B | 54 | **54** | 14 (13 after reading them) | 140 |
+  | qwen2.5 1.5B | 58 | 13 | 12 | 8 |
+  | llama3.1 8B | 30 | 30 | 5 | 150 |
+  | qwen2.5 3B | 25 | 22 | 12 | 184 |
+  | qwen2.5 7B | 15 | 15 | 1 | 152 |
+
+  Working alone, mistral wrote out the route up to the right person in 121 of 192 replies, so with a wrong group it mostly skips the work. 14B does
+  the work every time and then names the person one step too far, as the reports do. It rarely says that the reports played a part.
 - **Cut-off replies.** At the 600-token limit: 7B 1, 14B 2, 1.5B 14, mistral 14, 3B 27, llama3.1 71 (5.3%). They almost never reach their `ANSWER:` line.
 
+### Refined conclusion (post hoc, 2026-12-29)
+
+Eight similar wrong write-ups can overrule some models, even on puzzles they can solve alone. mistral mostly takes the group's word. 14B does its
+own tracing and repeats the group's miscount, usually without saying so.
+
+- "Follows the crowd" fits mistral better than 14B. For 14B, a counting mistake read eight times may be copied like a worked example, with no deference to a
+  majority. The near-zero pull of a bare headcount fits that, but this design cannot separate the two.
+- Siding with eight equal colleagues is sensible when nothing can be checked. It counts as an error here only because the decider has all the facts.
+- To confirm on fresh seeds, with predictions stated first, for mistral and 14B: eight reports as now; eight that give only a name (is agreement
+  enough?); one report repeated eight times (is repetition enough?).
+
 ### Limits on these results
+
+- What is said about mistral and 14B was found after the fact, on one set of puzzles. None of the four planned tests covers it, except 14B's part in H4.
 
 - The "written to order?" check passed only narrowly on the final reports (0.575 [0.500, 0.650], limit 0.60), with a weak judge.
 - `source` tells the decider something untrue. It tests reaction to the claim, not real copying.
