@@ -83,7 +83,8 @@ about how agents perform best in workflows. Not a product. Started 2026-08-29.
 
 ## Currently available models (verified 2026-08-30)
 
-- Claude, via Claude Code itself (Opus 5 / Sonnet 5 / Haiku 4.5) — subscription-metered.
+- Claude, via Claude Code itself (Opus 5.6 / Sonnet 5.6 / Haiku 5.5, updated 2026-12-28 from
+  session logs) — subscription-metered.
 - Local via `ollama`: `qwen2.5:latest` (7B), `llama3.1:latest` (8B), `mistral:7b`. ~13.3 GB on disk.
 - No third-party API keys are set in the environment. Adding Groq/Google AI Studio/Cohere keys
   costs $0 and no card, and would widen the roster to genuinely independent families.

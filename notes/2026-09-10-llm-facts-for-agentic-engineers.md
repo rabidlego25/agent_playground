@@ -71,6 +71,8 @@ distribution, and so are the failures.
 - **Compaction is lossy in a biased direction.** It keeps conclusions and drops the search that
   produced them — cheap for a reader who agrees, expensive for one who has to revisit the
   decision. This is the open hypothesis in `experiments/002-rhetoric-vs-information/` (H3).
+  Outside evidence as of 2026-12-28:
+  [`2026-12-28-compaction-and-claude.md`](2026-12-28-compaction-and-claude.md).
 - **Everything the model reads is untrusted.** Tool output, retrieved documents, file contents,
   web pages, and other agents' messages are all injection surfaces. The trust boundary is not
   system-prompt-versus-user; it is tokens you authored versus tokens something else authored.

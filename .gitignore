@@ -25,3 +25,6 @@ reports/*.log
 reports/*.out
 reports/*.synctex.gz
 benchmarks/graphwalks/data/
+
+# Private brainstorming, not for the public repo
+/ideas.md
