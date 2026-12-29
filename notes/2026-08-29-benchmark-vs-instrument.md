@@ -75,7 +75,8 @@ Testable, with the existing rig:
 - Specific hypothesis worth its own experiment: **recording rejected alternatives is the highest-value
   part of a note**, because it is the part that prevents a re-derivation loop, and it is the part
   every summarizer drops first. Compaction is lossy in a *biased* direction — it keeps conclusions and
-  discards the search that produced them.
+  discards the search that produced them. (2026-12-28: partly supported by outside tests, see
+  [`2026-12-28-compaction-and-claude.md`](2026-12-28-compaction-and-claude.md).)
 
 If that holds, it is a finding about agent memory generally, not about this repo's housekeeping.
 

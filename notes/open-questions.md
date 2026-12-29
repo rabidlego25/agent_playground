@@ -151,7 +151,22 @@ Open:
   +0.101 came from scoring against the panel's vote, not gold. Corrected: +0.043 pooled over
   always-deliberate, +0.009 on the 001 hold-out, +0.020 over a free round-one vote. Open
   again, and needs a pre-registered test on fresh seeds before it is cited (see the
-  2026-11-29 audit entry below).
+  2026-11-29 audit entry below). **2026-12-28:** the gate gains as much by redrawing (+0.079) as
+  by revising (+0.074), and the right/wrong asymmetry is regression to the mean.
+- **[017]** No revising agent in 001–009 was shown its own previous answer. Does showing it
+  change how strongly agents follow each other, and does a swarm then lock in a wrong start?
+  **2026-12-29:** no clear change (+0.041 [−0.069, +0.151]). About a third of the starting gap was
+  left after four rounds, three times the forecast in the hidden arm.
+- **[017 opens]** Single calls predicted a swarm's first round but not the later ones. Do revised
+  answers persuade more than first answers, or do wrong agents settling on one shared answer cause it?
+  A single-call test on 017b's stored round-3 answers would separate these.
+- **[018 opens]** Retrying until two code checks passed got 0.895 right within 3 tries on
+  `multi_hop`, but those checks nearly solve the task. Does it work on a real chore whose check is
+  not a solver, such as extracting fields from files?
+- **[018 opens]** Agreement with a much weaker model was a worse check than a second sample of the
+  same model. Is that still true when the second model is equally strong?
+- How does `/compact` compare with a written handoff on our own sessions? See
+  [`2026-12-28-compaction-and-claude.md`](2026-12-28-compaction-and-claude.md).
 - **[010 opens]** Agreement predicts correctness because wrong answers are diverse and right
   ones concentrate — it survives even in 008/009's selected blocks (AUC 0.810), so it is not
   task-difficulty clustering. That predicts the signal **weakens on tasks with few plausible

@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,xcolor,caption}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+\usepgfplotslibrary{groupplots}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black]{hyperref}
+\hypersetup{pdftitle={Can a group of AI agents recover from a bad start?}}
+\definecolor{cright}{HTML}{257DE0}
+\definecolor{cwrong}{HTML}{F47230}
+\definecolor{ink}{HTML}{191919}
+\definecolor{muted}{HTML}{666666}
+\definecolor{gridc}{HTML}{E4E4E4}
+\captionsetup{font=small,labelfont=bf,textfont={color=ink}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.55em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\raggedbottom
+
+\title{\vspace{-1.5cm}\bfseries Can a group of AI agents recover from a bad start?\\[0.3em]
+\large\mdseries A plain-language account of experiment 017}
+\author{\normalsize\texttt{agent\_playground}}
+\date{\normalsize 29 December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{The short answer}
+
+Only partly. We gave small groups of AI agents a puzzle and let them read each other's answers and
+try again, four times over. Some groups began with everyone right, others with everyone wrong.
+If discussion erased the starting point, both kinds of group would end up equally accurate. They did
+not: after four rounds, the groups that began right were still about 33 percentage points
+more accurate.
+
+We had predicted a gap of only 11 to 18 points, based on how a single agent reacts to a single set of
+answers. That prediction worked for the first round and then failed.
+
+\section*{The models}
+
+One model produced every answer in the experiment. The ``agents'' are separate calls to that
+same model, so this is a group of copies, not a group of different AIs.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.9cm}Y@{}}
+\toprule
+Model & What it did here \\
+\midrule
+\textbf{Qwen2.5 7B} (Alibaba)\newline 7.6 billion parameters, 4-bit (Q4\_K\_M), run locally with ollama &
+\textbf{Every agent.} It gave all 4,791 analysed answers: 2,231 in part A and 2,560 in part B. It had also
+written the older answers that agents were shown as starting points (experiments 004 and 006). \\
+\addlinespace
+\textbf{Claude Opus 5.6} (Anthropic) &
+Helped plan the experiment, wrote the code, ran the analysis and wrote this report. It answered no puzzles. \\
+\addlinespace
+\textbf{Claude Haiku 5.5} (Anthropic) &
+Read and summarised earlier research papers during planning. It answered no puzzles. \\
+\midrule
+Llama 3.1 8B (Meta),\newline Mistral 7B (Mistral AI) &
+\textbf{Not used.} They are installed on the same laptop and appear in other experiments in this project. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{The puzzle}
+
+Each puzzle lists who reports to whom in a made-up company and asks who sits four levels
+above someone. This is the relevant part of a real one:
+
+\begin{quote}
+Rhea reports to Talos. Talos reports to Altair. Altair reports to Elara. Elara reports to Draco.
+Draco reports to Iris. \emph{Who is 4 levels above Rhea?}
+\end{quote}
+
+The answer is Draco. The full puzzle has 12 such facts in scrambled order, and most mistakes are off by one step,
+usually one too far. These puzzles suit the experiment because a computer
+can check every answer exactly.
+
+Wrong answers can be persuasive. We showed the model two worked answers to this puzzle that both said
+``Iris'', and asked it to work the puzzle out for itself. In three tries it answered Draco (right), Lyra (wrong) and
+Iris (wrong).
+
+\section*{What we did}
+
+\textbf{Part A: one agent, one step.} On 97 puzzles, an agent read two other agents' answers and then gave its own.
+We controlled how many of the two were right. Sometimes we also showed it a third answer, labelled
+either as its own earlier answer or as another agent's. The text was identical; only the label changed.
+
+\textbf{Part B: a group, four rounds.} On 20 other puzzles, groups of eight agents started either all right or all
+wrong. In each round, every agent read the latest answers of two randomly chosen others and answered again.
+In half the groups, agents also saw their own previous answer. That made 80 groups.
+
+\begin{center}
+\begin{tikzpicture}[
+  ag/.style={circle,draw=muted,fill=white,minimum size=6.5mm,inner sep=0pt,font=\scriptsize,text=ink},
+  hot/.style={ag,draw=cright,line width=1.1pt},
+  >={Stealth[length=2.2mm]}]
+\foreach \i in {1,...,8} {\node[ag] (a\i) at (\i*1.25,1.5) {\i};}
+\foreach \i in {1,...,8} {\node[ag] (b\i) at (\i*1.25,0) {\i};}
+\node[hot] at (a2) {2}; \node[hot] at (a7) {7}; \node[hot] at (b4) {4};
+\draw[->,cright,line width=1.1pt] (a2) -- (b4);
+\draw[->,cright,line width=1.1pt] (a7) -- (b4);
+\draw[->,muted,dashed] (a4) -- (b4);
+\node[anchor=east,font=\small,text=ink] at (0.7,1.5) {One round};
+\node[anchor=east,font=\small,text=ink] at (0.7,0) {Next round};
+\end{tikzpicture}
+\captionsetup{hypcap=false}\captionof{figure}{How one agent updates. Here agent 4 reads agents 2 and 7, picked at random, then answers again.
+The dashed arrow is its own previous answer, shown in only half the groups. All eight agents do this at the same time.}
+\end{center}
+
+We wrote our predictions down before collecting the data, and fixed the part B forecast before any group ran.
+
+\section*{What we found}
+
+\textbf{Agents follow what they read.} In part A, agents were right 85\% of the time after reading two right answers, 56\% after
+one right and one wrong, and 25\% after two wrong ones.
+
+\textbf{Agents trust an answer more when told it is theirs.} We gave agents a wrong answer alongside two right ones. When the
+wrong answer was labelled as another agent's, they got to the right answer 64\% of the time. When the same text was
+labelled as their own, only 43\% did.
+
+\textbf{Groups partly recover, then seem to stall.} Groups that began all wrong climbed to 42--46\% right.
+Groups that began all right slipped to 76--80\%. The distance between them hardly changed between rounds 3 and 4
+(Figure~\ref{fig:traj}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1,horizontal sep=1.3cm},
+  width=7.7cm,height=5.7cm,
+  xmin=-0.1,xmax=4.15,ymin=0,ymax=100,
+  xtick={0,1,2,3,4},ytick={0,25,50,75,100},
+  yticklabel={\pgfmathprintnumber{\tick}\%},
+  axis lines=left,axis line style={draw=gridc,-},
+  tick style={draw=none},
+  ymajorgrids,grid style={gridc,line width=0.4pt},
+  tick label style={font=\footnotesize,text=muted},
+  title style={font=\small,text=ink},
+  xlabel={Round},xlabel style={font=\footnotesize,text=muted},
+  clip=false]
+\nextgroupplot[title={Own previous answer hidden},ylabel={Agents with the right answer},ylabel style={font=\footnotesize,text=muted}]
+\addplot[cright,line width=1.4pt,mark=*,mark size=1.9pt,mark options={solid}] coordinates {(0,100)(1,81.2)(2,81.2)(3,77.5)(4,75.6)};
+\addplot[cright,line width=1pt,dashed] coordinates {(0,100)(1,82.9)(2,73.7)(3,68.5)(4,65.6)};
+\addplot[cwrong,line width=1.4pt,mark=*,mark size=1.9pt,mark options={solid}] coordinates {(0,0)(1,18.8)(2,33.8)(3,43.8)(4,42.5)};
+\addplot[cwrong,line width=1pt,dashed] coordinates {(0,0)(1,24.5)(2,39.7)(3,48.9)(4,54.3)};
+\node[font=\footnotesize,text=ink,anchor=south] at (axis cs:2.6,84) {Began all right};
+\node[font=\scriptsize,text=muted,anchor=north east] at (axis cs:4.1,65) {forecast};
+\node[font=\footnotesize,text=ink,anchor=north west,fill=white,inner sep=1.5pt] at (axis cs:2.45,34) {Began all wrong};
+\nextgroupplot[title={Own previous answer shown}]
+\addplot[cright,line width=1.4pt,mark=*,mark size=1.9pt,mark options={solid}] coordinates {(0,100)(1,80.6)(2,75.6)(3,78.1)(4,80.0)};
+\addplot[cright,line width=1pt,dashed] coordinates {(0,100)(1,86.4)(2,77.9)(3,72.6)(4,69.1)};
+\addplot[cwrong,line width=1.4pt,mark=*,mark size=1.9pt,mark options={solid}] coordinates {(0,0)(1,16.2)(2,30.0)(3,41.9)(4,46.2)};
+\addplot[cwrong,line width=1pt,dashed] coordinates {(0,0)(1,21.1)(2,35.4)(3,44.9)(4,51.1)};
+\node[font=\footnotesize,text=ink,anchor=south] at (axis cs:2.6,84) {Began all right};
+\node[font=\scriptsize,text=muted,anchor=north east] at (axis cs:4.1,65) {forecast};
+\node[font=\footnotesize,text=ink,anchor=north west,fill=white,inner sep=1.5pt] at (axis cs:2.45,31) {Began all wrong};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Solid lines are what happened; dashed lines are the forecast. The forecast has the two kinds of group
+drawing together. The real groups stayed further apart. Each line averages 20 groups of eight agents.}
+\label{fig:traj}
+\end{figure}
+
+\textbf{Seeing their own answers did not visibly change the group result.} The final gap was 33 points
+without it and 34 with it. The experiment is too small to rule out a moderate difference.
+
+\textbf{Individual groups varied a lot.} The averages hide very different endings (Figure~\ref{fig:final}). Of the 40
+groups that began all wrong, five ended with everyone right and eight with no one right.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=14.5cm,height=5.0cm,ybar=1.5pt,bar width=9pt,
+  xmin=-0.6,xmax=8.6,ymin=0,ymax=16,
+  xtick={0,...,8},ytick={0,5,10,15},
+  axis lines=left,axis line style={draw=gridc,-},tick style={draw=none},
+  ymajorgrids,grid style={gridc,line width=0.4pt},
+  tick label style={font=\footnotesize,text=muted},
+  xlabel={Agents with the right answer after round 4 (out of 8)},ylabel={Number of groups},
+  xlabel style={font=\footnotesize,text=muted},ylabel style={font=\footnotesize,text=muted},
+  legend style={draw=none,font=\footnotesize,text=ink,at={(0.42,0.98)},anchor=north,legend columns=1,cells={anchor=west}},
+  legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.24cm,0.14cm);}]
+\addplot[fill=cright,draw=none] coordinates {(0,0)(1,1)(2,1)(3,2)(4,3)(5,4)(6,9)(7,6)(8,14)};
+\addplot[fill=cwrong,draw=none] coordinates {(0,8)(1,4)(2,5)(3,4)(4,4)(5,3)(6,4)(7,3)(8,5)};
+\legend{Began all right (40 groups),Began all wrong (40 groups)}
+\end{axis}
+\end{tikzpicture}
+\caption{Where each of the 80 groups ended up.}
+\label{fig:final}
+\end{figure}
+
+\section*{How our predictions did}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}Yp{2.3cm}Y@{}}
+\toprule
+Prediction & Outcome & What we saw \\
+\midrule
+Showing an agent its own answer makes it follow the evidence it is shown more strongly & Not confirmed & 4 points stronger; plausible range $-7$ to $+15$ \\
+\addlinespace
+The label ``yours'' changes how much an answer counts & \textbf{Confirmed} & 15 points; plausible range 6 to 24 \\
+\addlinespace
+Groups mostly forget their start (range for the final gap stays below 35 points) & Not confirmed & Gap of 33 points; plausible range 17 to 50 \\
+\addlinespace
+Single-agent behaviour predicts the group to within 20 points (own answer shown) & Not confirmed & Forecast 18, observed 34; the miss could be anywhere from $-3$ to $+33$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+{\small The plausible ranges are confidence intervals: 97.5\% for the first two rows, 95\% for the last two. ``Not confirmed'' means the
+evidence did not meet the bar we set in advance. It does not mean the opposite is true.}
+
+\section*{What this means}
+
+Talking it over is not a dependable way for these agents to fix a shared mistake. If every agent starts with
+a wrong answer, discussion helps, but many are still wrong four rounds later. For comparison, this model working
+alone gets these 20 puzzles right about 56\% of the time, so groups that began all wrong ended up below one agent starting
+fresh. That comparison uses older data and was not one of our planned tests.
+
+It also means you cannot safely judge a group by testing one agent for one step. Our forecast matched the first
+round and then drifted away from what the groups did.
+
+A sensible next idea is to check answers before they spread, or to place a few verified answers in the group.
+We have not tested either.
+
+\section*{Why the forecast may have failed}
+
+We looked for reasons afterwards, so these are leads and not conclusions. Agents seemed to be swayed more by
+others in rounds 2 to 4 than in round 1. Agents who stayed wrong also increasingly agreed on the \emph{same} wrong answer:
+the share holding the most common one rose from 70\% to 83\%. The forecast only counted right and wrong,
+so it could not see that kind of agreement.
+
+\section*{What this does not show}
+
+\begin{itemize}\setlength{\itemsep}{0.1em}
+\item That groups stay stuck forever. We ran only four rounds.
+\item That other models behave this way. We tested one small model on one kind of puzzle.
+\item That a mixed group would do the same. All agents were copies of one model.
+\item How ordinary groups behave. All right and all wrong are deliberate extremes, and we chose puzzles the model sometimes gets
+right and sometimes wrong.
+\end{itemize}
+
+\section*{Details for checking}
+
+{\small
+Part A ran on 28 December 2026 and part B finished on 29 December 2026, on a MacBook Pro (M1 Pro, 16\,GB). Qwen2.5 ran on ollama
+0.40.19 at temperature 0.7, with a 4,096-token context and at most 800 tokens per answer. The older answers used as
+starting points were generated on ollama 0.30.10. Of the 4,791 answers, 6 did not follow the requested answer format. A further 110
+trial calls were made beforehand and not analysed. Confidence intervals come from resampling whole puzzles 10,000 times.
+
+Earlier studies overlap with parts of this work. Choi et al.\ (arXiv:2510.07517) studied how agents weigh their own answers against
+others' in debate, and Itkin (arXiv:2609.35813) found that predicting single steps better did not reliably mean predicting the group better. We read these papers only
+in part.
+
+The predictions, code, raw answers and full statistics are in \texttt{experiments/017-swarm-dynamics/}.}
+
+\end{document}

@@ -33,9 +33,37 @@
 > prior art (DOWN, arXiv:2504.05047; Hu et al. 2026, arXiv:2605.09618, find gating effects on
 > 8B models with CIs including zero — consistent with the corrected numbers).
 >
-> Everything below this box is the **original 2026-09-11 text, superseded**, kept so the
+> **See the second correction below: the already-right / already-wrong split at the end of this
+> box is regression to the mean.**
+>
+> Everything below these boxes is the **original 2026-09-11 text, superseded**, kept so the
 > error is legible. The subject split also moves: already-right n=711, delta −0.267;
 > already-wrong n=459, delta +0.492; base wrong rate 0.392, not 0.321.
+
+> **Second correction, 2026-12-28: these agents were redrawing, not revising.**
+> `PEER_TEMPLATE` (`001-deliberation/run.py:63`, reused by 003, 004, 005, 008 and 009) shows an
+> agent the question and its peers' answers, **never its own round-one answer**. "Changed its
+> mind" therefore has a null this experiment did not compute: an independent redraw of the same
+> prompt. `redraw_null.py` → `redraw-null-2026-12-28.txt` compares each revision with the same
+> task's stored draws 3–6, which saw no peers. Pooled 001 + 004, 1,170 instances, 10,000
+> task-level bootstrap resamples, zero calls:
+>
+> | | after reading peers | fresh redraw | difference, 95% CI |
+> |---|---|---|---|
+> | already right | −0.267 | −0.291 | +0.024 [−0.019, +0.067] |
+> | already wrong | +0.492 | +0.450 | +0.042 [−0.013, +0.098] |
+> | gate "every peer disagrees" vs never | +0.074 | +0.079 | −0.006 [−0.024, +0.012] |
+> | share of answers that changed | 0.446 | 0.450 | |
+>
+> **What falls:** "deliberation helps when you are wrong and hurts when you are right". A redraw
+> does the same. The gate's gain needs peers to *detect* disagreement; reading their answers
+> adds nothing measurable over sampling again.
+> **What stands:** agreement predicts peer correctness (H1), and 008/009's composition curve,
+> because peers there were assigned rather than observed. In 001 (bare prompt) reading peers did
+> beat a redraw overall, +0.072 [+0.019, +0.124]; in 004 (B1n) it did not, −0.009
+> [−0.059, +0.039].
+> Whether agents that *do* see their own answer behave differently is
+> [017](../017-swarm-dynamics/README.md).
 
 ## Result
 

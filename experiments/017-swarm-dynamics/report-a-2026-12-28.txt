@@ -1,0 +1,29 @@
+017a, n=97 tasks
+
+  arm     peers right  own     acc   tok in  tok out
+  hidden  0 of 2       -      0.251     450     113
+  hidden  1 of 2       -      0.557     426      95
+  hidden  2 of 2       -      0.845     409      91
+  peer    0 of 2       wrong  0.206     558     111
+  peer    0 of 2       right  0.732     544      93
+  peer    1 of 2       wrong  0.433     538      97
+  peer    1 of 2       right  0.876     520      89
+  peer    2 of 2       wrong  0.639     522      97
+  peer    2 of 2       right  0.876     501      95
+  self    0 of 2       wrong  0.196     560     112
+  self    0 of 2       right  0.825     546      92
+  self    1 of 2       wrong  0.278     540     102
+  self    1 of 2       right  0.907     522      93
+  self    2 of 2       wrong  0.433     524     104
+  self    2 of 2       right  0.832     503      95
+
+  D hidden                           +0.595 [+0.515, +0.667]  95.0% CI
+  D self                             +0.636 [+0.550, +0.718]  95.0% CI
+  W self (own right - own wrong)     +0.552 [+0.486, +0.620]  95.0% CI
+  W peer (same text, peer label)     +0.402 [+0.337, +0.471]  95.0% CI
+  H1  D self - D hidden              +0.041 [-0.069, +0.151]  97.5% CI
+  H2  W self - W peer                +0.150 [+0.056, +0.243]  97.5% CI
+
+  H1 not confirmed;  H2 CONFIRMED
+  anchor: hidden D 0.595 against 0.606 +/- 0.15: pass
+  calls 2231, format misses 1, cap-bound 0

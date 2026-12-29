@@ -1,0 +1,81 @@
+tasks 195, solo: qwen2.5 0.692, mistral 0.292, llama3.1 0.195; second set 80 tasks, qwen2.5 0.621
+
+seeds 5000-5194
+  accept when                                  calls   precision, 95% CI      coverage, 95% CI         wrong answers let through, per question
+  always (one qwen2.5 sample)                      1   0.692 [0.658, 0.726]   1.000 [1.000, 1.000]   0.308
+  2 qwen2.5 samples agree                          2   0.872 [0.835, 0.907]   0.604 [0.573, 0.635]   0.077
+  3 qwen2.5 samples agree                          3   0.923 [0.884, 0.957]   0.453 [0.414, 0.493]   0.035
+  qwen2.5 and mistral agree                        2   0.786 [0.708, 0.853]   0.281 [0.235, 0.330]   0.060
+  qwen2.5 and llama3.1 agree                       2   0.709 [0.609, 0.791]   0.209 [0.168, 0.252]   0.061
+  all three models agree                           3   0.699 [0.494, 0.841]   0.074 [0.045, 0.106]   0.022
+  code: steps lead to the answer (walk)            1   0.950 [0.921, 0.973]   0.716 [0.685, 0.746]   0.036
+  code: every cited fact is real (cite)            1   0.755 [0.726, 0.784]   0.893 [0.863, 0.921]   0.218
+  code: walk and cite                              1   1.000 [1.000, 1.000]   0.673 [0.636, 0.709]   0.000  MEETS TARGET
+  2 samples agree, both pass walk                  2   0.972 [0.945, 0.992]   0.528 [0.489, 0.567]   0.015  MEETS TARGET
+  qwen2.5 passes walk and mistral agrees           2   0.975 [0.933, 0.997]   0.221 [0.174, 0.271]   0.005
+
+H2, H3 (paired by task)
+  mistral agrees - second qwen2.5 agrees: precision difference -0.086 [-0.155, -0.025]
+  llama3.1 agrees - second qwen2.5 agrees: precision difference -0.163 [-0.258, -0.084]
+  walk on 1 sample - 3 samples agree: precision difference +0.027 [-0.001, +0.058]
+
+seeds 9000-9079
+  accept when                                  calls   precision, 95% CI      coverage, 95% CI         wrong answers let through, per question
+  always (one qwen2.5 sample)                      1   0.621 [0.537, 0.700]   1.000 [1.000, 1.000]   0.379
+  2 qwen2.5 samples agree                          2   0.841 [0.746, 0.917]   0.575 [0.492, 0.658]   0.092
+  3 qwen2.5 samples agree                          3   0.912 [0.806, 1.000]   0.425 [0.312, 0.537]   0.038
+  code: steps lead to the answer (walk)            1   0.870 [0.790, 0.937]   0.704 [0.633, 0.771]   0.092
+  code: every cited fact is real (cite)            1   0.732 [0.651, 0.807]   0.825 [0.750, 0.892]   0.221
+  code: walk and cite                              1   1.000 [1.000, 1.000]   0.596 [0.512, 0.675]   0.000  MEETS TARGET
+  2 samples agree, both pass walk                  2   0.949 [0.883, 0.992]   0.492 [0.400, 0.579]   0.025
+  walk on 1 sample - 3 samples agree: precision difference -0.042 [-0.138, +0.059]
+
+H4: k identical qwen2.5 answers (exact average over all subsets)
+   k  precision  coverage   if errors were independent
+   1    0.692      1.000      
+   2    0.872      0.604      0.872
+   3    0.923      0.453      0.954
+   4    0.941      0.364      0.984
+   5    0.948      0.301      0.995
+   7    0.956      0.216      0.999
+  10    0.968      0.140      1.000
+  15    1.000      0.072      1.000
+  tasks where the most common of 15 answers is wrong: 23 of 195
+  on those tasks, walk rejects 0.746 of wrong samples (n=276); on all other tasks 0.944
+
+blind spots: wrong qwen2.5 samples by which check catches them
+  5000s: n=901  walk only 0.709  cite only 0.117  both 0.174  neither 0.000   right samples rejected: walk 0.018, cite 0.025
+  9000s: n=91  walk only 0.582  cite only 0.242  both 0.176  neither 0.000   right samples rejected: walk 0.013, cite 0.027
+
+post hoc: 95% interval on H4 at k=5, and what one agreeing answer is worth
+  5 agree: 0.948 [0.905, 0.982]
+  second qwen2.5  multiplies the odds of being right by 3.04
+  mistral         multiplies the odds of being right by 1.63
+  llama3.1        multiplies the odds of being right by 1.09
+  walk            multiplies the odds of being right by 8.43
+
+post hoc: retry until a sample passes the check, up to k tries
+  set    check       k   answered   precision   mean tries   right overall if the rest go unanswered
+  5000s  walk        1   0.716      0.951       1.00         0.680
+  5000s  walk        2   0.881      0.950       1.28         0.837
+  5000s  walk        3   0.937      0.949       1.40         0.889
+  5000s  walk        5   0.973      0.948       1.51         0.922
+  5000s  walk       10   0.988      0.946       1.60         0.934
+  5000s  walk       15   0.990      0.945       1.65         0.935
+  5000s  walk+cite   1   0.673      1.000       1.00         0.673
+  5000s  walk+cite   2   0.838      1.000       1.33         0.838
+  5000s  walk+cite   3   0.895      1.000       1.49         0.895
+  5000s  walk+cite   5   0.935      1.000       1.67         0.935
+  5000s  walk+cite  10   0.957      1.000       1.94         0.957
+  5000s  walk+cite  15   0.964      1.000       2.14         0.964
+  9000s  walk        1   0.702      0.870       1.00         0.611
+  9000s  walk        2   0.863      0.863       1.30         0.744
+  9000s  walk        3   0.900      0.863       1.44         0.777
+  9000s  walk+cite   1   0.594      1.000       1.00         0.594
+  9000s  walk+cite   2   0.751      1.000       1.41         0.751
+  9000s  walk+cite   3   0.787      1.000       1.65         0.787
+
+H5: five-sample vote with early stop (samples in stored order, three blocks of five)
+  mean samples 3.83 of 5, saved 23.5%; same winner 585/585
+
+tokens per qwen2.5 sample 283; mistral 304; llama3.1 486
