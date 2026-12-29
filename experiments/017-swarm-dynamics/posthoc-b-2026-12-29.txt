@@ -1,0 +1,45 @@
+format misses 5 of 2560
+
+actual - predicted, given the number of right peers actually read (95% CI over tasks)
+  hidden round 1: right start -0.016 [-0.102, +0.066]   wrong start -0.057 [-0.126, +0.016]
+  hidden round 2: right start +0.088 [+0.029, +0.139]   wrong start -0.035 [-0.114, +0.053]
+  hidden round 3: right start +0.050 [+0.001, +0.094]   wrong start -0.026 [-0.104, +0.058]
+  hidden round 4: right start +0.048 [-0.024, +0.114]   wrong start -0.073 [-0.154, +0.006]
+  hidden rounds 2-4, right start minus wrong start: +0.107 [+0.038, +0.176]
+  self   round 1: right start -0.057 [-0.161, +0.033]   wrong start -0.048 [-0.139, +0.054]
+  self   round 2: right start +0.016 [-0.071, +0.095]   wrong start -0.019 [-0.098, +0.066]
+  self   round 3: right start +0.074 [+0.020, +0.125]   wrong start +0.008 [-0.055, +0.070]
+  self   round 4: right start +0.077 [+0.017, +0.136]   wrong start -0.024 [-0.094, +0.048]
+  self   rounds 2-4, right start minus wrong start: +0.067 [-0.016, +0.139]
+
+rounds 2-4, accuracy by what was read (pooled arms)
+  two right                right start  acc 0.895  actual-pred +0.075  n=619
+  two right                wrong start  acc 0.892  actual-pred +0.133  n=157
+  one right                right start  acc 0.594  actual-pred +0.025  n=271
+  one right                wrong start  acc 0.595  actual-pred +0.065  n=274
+  two wrong, same answer   right start  acc 0.500  actual-pred +0.013  n=42
+  two wrong, same answer   wrong start  acc 0.133  actual-pred -0.138  n=331
+  two wrong, different     right start  acc 0.464  actual-pred +0.108  n=28
+  two wrong, different     wrong start  acc 0.172  actual-pred -0.100  n=198
+
+wrong start: share of wrong agents holding the most common wrong answer, by round
+  round 1: 0.700  (40 swarms with 2+ wrong agents)
+  round 2: 0.734  (36 swarms with 2+ wrong agents)
+  round 3: 0.781  (33 swarms with 2+ wrong agents)
+  round 4: 0.830  (32 swarms with 2+ wrong agents)
+
+final right agents out of 8, number of swarms
+  hidden right start: 0:0 1:0 2:1 3:1 4:2 5:2 6:6 7:2 8:6
+  hidden wrong start: 0:5 1:2 2:4 3:0 4:2 5:0 6:2 7:2 8:3
+  self   right start: 0:0 1:1 2:0 3:1 4:1 5:2 6:3 7:4 8:8
+  self   wrong start: 0:3 1:2 2:1 3:4 4:2 5:3 6:2 7:1 8:2
+
+slope: accuracy after two right peers minus after two wrong peers, within the same task
+  hidden round 1    +0.625 [+0.544, +0.706]   minus rule +0.041 [-0.039, +0.124]   tasks 20
+  hidden rounds 2-4 +0.699 [+0.592, +0.801]   minus rule +0.116 [+0.008, +0.219]   tasks 18
+  self   round 1    +0.644 [+0.525, +0.762]   minus rule -0.009 [-0.128, +0.108]   tasks 20
+  self   rounds 2-4 +0.408 [+0.259, +0.548]   minus rule +0.089 [-0.013, +0.190]   tasks 18
+
+if each task keeps its own round-1 gap g, mean of g^4 against (mean g)^4
+  hidden mean g 0.625, between-task SD after removing noise 0.062: (mean g)^4 0.153, mean of g^4 0.162
+  self   mean g 0.644, between-task SD after removing noise 0.224: (mean g)^4 0.172, mean of g^4 0.277

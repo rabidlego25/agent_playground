@@ -1,6 +1,7 @@
 # 017 — Does a swarm forget a bad start, and does showing agents their own answer change that?
 
-**Status:** pre-registered 2026-12-28, before any model call. 017a complete 2026-12-28; 017b pending.
+**Status:** pre-registered 2026-12-28, before any model call. Complete 2026-12-29
+(017a 2026-12-28, 017b 2026-12-29).
 
 ## Question
 
@@ -224,3 +225,45 @@ The analysis was also run end to end on a simulated model with known effects and
   it was theirs and 0.639 when it was a peer's.
 
 **Frozen forecast for 017b** (`forecast-017b.json`, round-4 gap): hidden 0.114, self 0.180.
+
+## Result of 017b (2026-12-29)
+
+20 tasks, 80 swarms, 2,560 calls, 5 format misses. Full table: `report-b-2026-12-29.txt`.
+
+| Round-4 gap between right and wrong starts | Observed [95% CI] | Frozen forecast | Observed − forecast [95% CI] |
+|---|---|---|---|
+| hidden | 0.331 [0.169, 0.500] | 0.114 | +0.218 [+0.054, +0.385] |
+| self | 0.338 [0.150, 0.506] | 0.180 | +0.158 [−0.031, +0.326] |
+
+- **H3 not confirmed.** The upper bound is 0.500, above the 0.35 limit. About a third of the starting
+  difference was left after four rounds, and it barely moved between rounds 3 and 4.
+- **H4 not confirmed.** The self interval reaches +0.326, outside ±0.20. It also includes zero, so a
+  miss is not established in that arm. In the hidden arm the forecast was clearly too low.
+- **Showing own answers made no visible difference** to the gap: +0.006 [−0.169, +0.188].
+- **Single swarms differ widely.** Of 40 swarms that started all wrong, 8 ended with no right agent and
+  5 with all eight right. Of 40 that started all right, 14 ended with all eight right.
+
+By the decision rule: do not extrapolate the one-step rule to other group sizes or round counts.
+
+### Post hoc: where the rule misses
+
+Not pre-registered. `posthoc_b.py` → `posthoc-b-2026-12-29.txt`.
+
+- **Round 1 was forecast well.** The gap was 0.625 and 0.644 against 0.584 and 0.653. The error builds up
+  in rounds 2–4.
+- **The average one-step error hides it.** It is within 0.041 in rounds 2–4, because the rule is too low
+  after right starts and too high after wrong starts. In the hidden arm those differ by +0.107
+  [+0.038, +0.176].
+- **Peers seem to pull harder in later rounds.** Within a task, two right peers against two wrong ones
+  moved accuracy 0.116 [+0.008, +0.219] more than the rule says in the hidden arm, and 0.089
+  [−0.013, +0.190] more in the self arm. This is weak evidence.
+- **Wrong agents converge.** Among agents still wrong after a wrong start, the share holding the most
+  common wrong answer rose from 0.700 to 0.830 over four rounds. The rule ignores which wrong answer a
+  peer holds. Fewer swarms are counted in later rounds, and this was not shown to cause the miss.
+- **Differences between tasks** could explain part of the self arm's miss (0.277 against 0.172 when each
+  task keeps its own gap) but almost none of the hidden arm's (0.162 against 0.153). That estimate is
+  rough.
+
+### Notes on the run
+
+The Mac slept during part of the run (lid closed), so it finished at 04:21. No calls were lost.

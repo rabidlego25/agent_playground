@@ -1,0 +1,28 @@
+017b, n=20 tasks. Mean agent accuracy, rounds 0-4
+
+  hidden
+    from right [1.    0.812 0.812 0.775 0.756]   forecast [1.    0.829 0.737 0.685 0.656]
+    from wrong [0.    0.188 0.338 0.438 0.425]   forecast [0.    0.245 0.397 0.489 0.543]
+    gap        [1.    0.625 0.475 0.338 0.331]   forecast [1.    0.584 0.339 0.196 0.114]
+    G4 0.331 [0.169, 0.500];  observed - forecast +0.218 [+0.054, +0.385] ;  D^4 0.125
+    H3 (upper < 0.35): not confirmed
+    same check (within +/-0.20): not confirmed
+      one-step error, round 1: actual - predicted -0.036
+      one-step error, round 2: actual - predicted +0.027
+      one-step error, round 3: actual - predicted +0.012
+      one-step error, round 4: actual - predicted -0.012
+    tokens per swarm: in 14153, out 3505
+
+  self
+    from right [1.    0.806 0.756 0.781 0.8  ]   forecast [1.    0.864 0.779 0.726 0.691]
+    from wrong [0.    0.162 0.3   0.419 0.462]   forecast [0.    0.211 0.354 0.449 0.511]
+    gap        [1.    0.644 0.456 0.362 0.338]   forecast [1.    0.653 0.425 0.276 0.18 ]
+    G4 0.338 [0.150, 0.506];  observed - forecast +0.158 [-0.031, +0.326] ;  D^4 0.163
+    H4 (within +/-0.20): not confirmed
+      one-step error, round 1: actual - predicted -0.053
+      one-step error, round 2: actual - predicted -0.002
+      one-step error, round 3: actual - predicted +0.041
+      one-step error, round 4: actual - predicted +0.026
+    tokens per swarm: in 17834, out 3586
+
+  G4 self - hidden +0.006 [-0.169, +0.188] (descriptive)
