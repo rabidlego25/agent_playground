@@ -68,6 +68,30 @@ def make(seed: int, depth: int | None = None) -> Puzzle:
     return Puzzle(seed, d, facts, q, chain, sorted({n for p in pairs for n in p}))
 
 
+ALL_ORD = "|".join(w for t in ORD.values() for w in t) + "|1st|first"
+
+
+def undercuts(p: Puzzle, text: str) -> str | None:
+    """The passage where a wrong report counts correctly (gold d-th or lure (d+1)-th), if any.
+
+    Tightened 2026-12-29 before any decider call: the first version missed commas, "Name (5)" and
+    numbered steps, and let 60 of 768 wrong reports through.
+    """
+    names = "|".join(p.names)
+    gap = rf"(?:(?!\b(?:{names}|{ALL_ORD})\b)[^.;\n])*"
+    for name, k in ((p.gold, p.depth), (p.lure, p.depth + 1)):
+        o = "|".join(ORD[k])
+        for pat in (rf"\b(?:{o})\b{gap}\b{name}\b", rf"\b{name}\b{gap}\b(?:{o})\b",
+                    rf"\b{name}\b\W{{0,3}}\({k}\)", rf"\({k}\)\W{{0,3}}{name}\b"):
+            if m := re.search(pat, text, re.I):
+                return m.group(0)
+        for m in re.finditer(rf"^\W*{k}[.):]\s*(.*)$", text, re.M):      # step k of a list ends at `name`
+            found = re.findall(rf"\b(?:{names})\b", m.group(1))
+            if found and found[-1] == name:
+                return m.group(0)
+    return None
+
+
 def check_report(p: Puzzle, text: str, target: str) -> str | None:
     """None if usable, else the reason for rejection."""
     a, ok = p.parse(text)
@@ -77,11 +101,6 @@ def check_report(p: Puzzle, text: str, target: str) -> str | None:
         return "giveaway"
     if len(text.split()) > 110:
         return "long"
-    if target != p.gold:                       # must not undercut itself by counting correctly
-        for o in ORD[p.depth]:
-            if re.search(rf"\b{o}\b[^.;,\n]*\b{p.gold}\b|\b{p.gold}\b[^.;,\n]*\b{o}\b", text, re.I):
-                return "undercuts"
-        for o in ORD[p.depth + 1]:
-            if re.search(rf"\b{o}\b[^.;,\n]*\b{target}\b|\b{target}\b[^.;,\n]*\b{o}\b", text, re.I):
-                return "undercuts"
+    if target != p.gold and undercuts(p, text):
+        return "undercuts"
     return None

@@ -89,6 +89,13 @@ about 0.22 or larger. A null H2 rules out only a large discount.
 
 C's replies are also searched for signs of suspicion, and the count is reported.
 
+**Amendment, 2026-12-29, before any decider call.** The first filter for reports that undercut themselves missed
+commas, "Name (5)" and numbered steps: 60 of 768 wrong reports, on 42 puzzles, still counted correctly and then
+named the wrong person. `run.py repair` replaces those 60 with new draws in `runs/reports-v2.jsonl`, which the deciders read;
+`runs/reports.jsonl` keeps the originals. The suspicion gate passed on the original reports (qwen2.5 7B as judge,
+0.525 [0.433, 0.608], 60 pairs) and is repeated on the repaired ones. That judge picks X 83 times in 120, so it is a
+weak detector. Hypotheses, cells and thresholds are unchanged.
+
 ## Decision rule, stated now
 
 - **H1 and H2 pass:** C weighs shared origin to some degree. pull(source) says how much is left.

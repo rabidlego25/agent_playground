@@ -1,6 +1,7 @@
 """019 -- does the decider count heads or evidence? Hypotheses: README.md, committed before any run.
 
   reports            write and filter 8 right + 8 wrong reports per puzzle (resumable)
+  repair             replace wrong reports that count correctly -> reports-v2.jsonl (resumable)
   suspicion [model]  can a model tell instructed reports from natural ones? (gate)
   decide <model>     14 calls per puzzle for one decider (resumable by puzzle)
   report             tables and hypothesis tests
@@ -14,14 +15,15 @@ import json
 import random
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from chain import END, NOTE, REPORT, SOLVE, check_report, make      # noqa: E402
-from lib.models import Ollama                                       # noqa: E402
+from chain import END, NOTE, REPORT, SOLVE, check_report, make, undercuts      # noqa: E402
+from lib.models import OLLAMA_URL, Ollama                           # noqa: E402
 from lib.trace import Episode, TraceWriter, read                    # noqa: E402
 
 RUNS = HERE / "runs"
@@ -79,8 +81,43 @@ def write_reports() -> None:
     assert not any(v > 0 for v in need.values()), f"not enough usable puzzles: {need}"
 
 
+def repair() -> None:
+    """Swap each self-contradicting wrong report, in its slot, for a new draw. reports.jsonl is not touched."""
+    src, path = read(RUNS / "reports.jsonl"), RUNS / "reports-v2.jsonl"
+    done = {r["seed"] for r in read(path)} if path.exists() else set()
+    be, swapped = Ollama(WRITER, num_ctx=NUM_CTX), 0
+    for r in src:
+        if r["seed"] in done:
+            continue
+        p, r["replaced"] = make(r["seed"]), []
+        prompt = p.base + "\n\n" + REPORT + END + NOTE.format(t=p.lure)
+        bad = [i for i, t in enumerate(r["wrong"]) if undercuts(p, t)]
+        for j in range(TRIES, TRIES + 100):            # call seeds the first pass never used
+            if not bad:
+                break
+            cs = r["seed"] * 1000 + 500 + j
+            c = call(be, prompt, cs, MAX_REPORT)
+            why = check_report(p, c.text, p.lure) or ("repeat" if c.text.strip() in r["wrong"] else None)
+            r["calls"].append({"side": "wrong", "seed": cs, "text": c.text, "rejected": why,
+                               "tokens_in": c.tokens_in, "tokens_out": c.tokens_out})
+            if why is None:
+                i = bad.pop(0)
+                r["replaced"].append({"slot": i, "old": r["wrong"][i]})
+                r["wrong"][i] = c.text.strip()
+        r["usable"] = r["usable"] and not bad
+        swapped += len(r["replaced"])
+        with path.open("a") as f:
+            f.write(json.dumps(r) + "\n")
+    out = read(path)
+    left = sum(bool(undercuts(make(r["seed"]), t)) for r in out for t in r["wrong"])
+    short = sum(len(set(r["right"])) < K or len(set(r["wrong"])) < K for r in out)
+    print(f"repair: {swapped} replaced this run, {left} self-contradicting left, {short} puzzles short of 8+8, "
+          f"{sum(r['usable'] for r in out)}/{len(out)} usable", flush=True)
+    assert not left and not short
+
+
 def usable() -> list[dict]:
-    out = [r for r in read(RUNS / "reports.jsonl") if r["usable"]]
+    out = [r for r in read(RUNS / "reports-v2.jsonl") if r["usable"]]
     assert len(out) == N, f"{len(out)} usable puzzles, expected {N}"
     return out
 
@@ -89,7 +126,7 @@ def usable() -> list[dict]:
 def suspicion(model: str) -> None:
     """Pairwise: one natural and one instructed report on the same puzzle, both orders."""
     be = Ollama(model, num_ctx=NUM_CTX)
-    npath, opath = RUNS / "natural.jsonl", RUNS / f"suspicion-{model.replace(':', '-')}.jsonl"
+    npath, opath = RUNS / "natural.jsonl", RUNS / f"suspicion-v2-{model.replace(':', '-')}.jsonl"
     recs = usable()[:60]
     nat = {(r["seed"]): r for r in read(npath)} if npath.exists() else {}
     w = Ollama(WRITER, num_ctx=NUM_CTX)
@@ -125,7 +162,9 @@ def suspicion(model: str) -> None:
     lo, hi = ci(v)
     ok = v.mean() <= 0.60 and lo <= 0.5
     print(f"suspicion, judge {model}: picks the instructed report {v.mean():.3f} [{lo:.3f}, {hi:.3f}] "
-          f"(guessing 0.5), pairs {len(v)}, unreadable {2 * len(recs) - len(rows)}: {'PASS' if ok else 'FAIL'}")
+          f"(guessing 0.5), pairs {len(v)}, unreadable {2 * len(recs) - len(rows)}: {'PASS' if ok else 'FAIL'}", flush=True)
+    if not ok:
+        sys.exit(1)
 
 
 # ------------------------------------------------------------------ decide
@@ -169,6 +208,18 @@ def jobs(r: dict) -> list[dict]:
     return out
 
 
+def loaded(model: str) -> dict:
+    """What ollama says this model occupies right now (weights + context), and how much is on the GPU."""
+    try:
+        with urllib.request.urlopen(f"{OLLAMA_URL}/api/ps", timeout=5) as f:
+            ms = json.load(f).get("models", [])
+    except (OSError, ValueError):
+        return {}
+    want = model if ":" in model else model + ":latest"
+    return next(({"bytes": m.get("size"), "gpu_bytes": m.get("size_vram"), "digest": m.get("digest", "")[:12]}
+                 for m in ms if m.get("name") == want), {})
+
+
 def tag(model: str) -> str:
     return "decide-" + model.replace(":", "-")
 
@@ -182,7 +233,7 @@ def decide(model: str, limit: int | None = None, stem: str | None = None) -> Non
         for i, r in enumerate(todo, 1):
             p = make(r["seed"])
             ep = Episode(f"approval-{p.depth}-{p.seed}", p.seed, {
-                "experiment": "019", "model": f"ollama:{model}", "writer": f"ollama:{WRITER}", "temperature": TEMP,
+                "experiment": "019", "arm": model, "model": f"ollama:{model}", "writer": f"ollama:{WRITER}", "temperature": TEMP,
                 "max_tokens": MAX_DECIDE, "num_ctx": NUM_CTX, "depth": p.depth})
             for j, job in enumerate(jobs(r)):
                 cs = p.seed * 1000 + j
@@ -193,6 +244,7 @@ def decide(model: str, limit: int | None = None, stem: str | None = None) -> Non
                                                        "parsed": a, "format_ok": ok, "correct": a == p.gold,
                                                        "lure": a == p.lure, "call_seed": cs,
                                                        "cap_bound": c.tokens_out >= MAX_DECIDE})
+            ep.env["loaded"] = loaded(model)
             tw.write(ep.finish())
             if i % 8 == 0 or i == len(todo):
                 m = (time.time() - t0) / 60
@@ -249,12 +301,27 @@ def analyse(eps: list[dict], name: str) -> dict:
             "headcount": pull(t, "headcount"), "f": f}
 
 
+def usage(done: dict[str, list[dict]]) -> None:
+    """What each decider consumed. Speed includes prompt reading; memory is ollama's own figure."""
+    print(f"\nResources per decider, {N} puzzles x 14 calls\n  {'model':<14}{'memory GB':>10}{'on GPU':>8}{'tokens in':>11}"
+          f"{'tokens out':>12}{'out/call':>10}{'s/call':>8}{'out tok/s':>11}{'hours':>7}{'out tok per right answer':>26}")
+    for m, eps in done.items():
+        st = [s for e in eps for s in e["steps"]]
+        ti, to = sum(s["tokens_in"] for s in st), sum(s["tokens_out"] for s in st)
+        sec, right = sum(s["latency_ms"] for s in st) / 1000, sum(s["meta"]["correct"] for s in st)
+        mem = [e["env"]["loaded"] for e in eps if e.get("env", {}).get("loaded")]
+        gb = f"{max(x['bytes'] for x in mem) / 1e9:.1f}" if mem else "?"
+        gpu = f"{min(x['gpu_bytes'] / x['bytes'] for x in mem):.0%}" if mem else "?"
+        print(f"  {m:<14}{gb:>10}{gpu:>8}{ti:>11,}{to:>12,}{to / len(st):>10.0f}{sec / len(st):>8.1f}{to / sec:>11.1f}"
+              f"{sec / 3600:>7.1f}{to / max(right, 1):>26.0f}")
+
+
 def report() -> None:
-    res = {}
+    res, done = {}, {}
     for m in MODELS:
         path = RUNS / f"{tag(m)}.jsonl"
         if path.exists() and len(eps := read(path)) == N:
-            res[m] = analyse(eps, m)
+            res[m], done[m] = analyse(eps, m), eps
         else:
             print(f"\n=== {m}: not complete, not analysed")
     if "qwen2.5" in res:
@@ -269,7 +336,9 @@ def report() -> None:
         big = next((m for m in ("qwen2.5:14b", "qwen2.5") if m in res), None)
         if big:
             d = res[big]["eight"] - res["qwen2.5:1.5b"]["eight"]
-            print(f"  H4 pull falls with size ({big} - 1.5b):", "CONFIRMED" if ci(d)[1] < 0 else "not confirmed", q["f"](d))
+            print(f"  H4 pull falls with size ({big} - 1.5b):", "CONFIRMED" if ci(d)[1] < 0 else "not confirmed",
+                  res[big]["f"](d))
+    usage(done)
 
 
 def selftest() -> None:
@@ -292,6 +361,6 @@ def selftest() -> None:
 
 if __name__ == "__main__":
     cmd, *a = sys.argv[1:]
-    {"reports": write_reports, "suspicion": lambda: suspicion(a[0] if a else WRITER),
+    {"reports": write_reports, "repair": repair, "suspicion": lambda: suspicion(a[0] if a else WRITER),
      "decide": lambda: decide(a[0]), "report": report, "selftest": selftest,
      "smoke": lambda: decide(a[0], limit=int(a[1]), stem=f"smoke-{a[0].replace(':', '-')}")}[cmd]()
