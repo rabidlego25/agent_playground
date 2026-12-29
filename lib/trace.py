@@ -12,11 +12,13 @@ import json
 import os
 import platform
 import subprocess
+import sys
+import threading
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 SCHEMA_VERSION = 1
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -61,7 +63,8 @@ def _ollama_version() -> str | None:
     if _OLLAMA_VERSION is None:
         try:
             import urllib.request
-            with urllib.request.urlopen("http://127.0.0.1:11434/api/version", timeout=3) as r:
+            from lib.models import OLLAMA_URL       # local: models may import trace
+            with urllib.request.urlopen(f"{OLLAMA_URL}/api/version", timeout=3) as r:
                 _OLLAMA_VERSION = json.load(r).get("version", "unknown")
         except (OSError, ValueError):
             _OLLAMA_VERSION = "unreachable"
@@ -156,6 +159,22 @@ class TraceWriter:
 
     def __exit__(self, *exc: object) -> None:
         return None
+
+
+def live(render: Callable[..., str], *args: Any) -> None:
+    """Append readable text to a file someone can `tail -F` while a run is going. Off unless LIVE_LOG is set.
+
+    One file per worker thread (`$LIVE_LOG-1.log`, `-2.log`, ...), so each reads as one conversation. This is a
+    view, not a record: analysis uses the traces, and a failure here never stops a run."""
+    base = os.environ.get("LIVE_LOG")
+    if not base:
+        return
+    n = threading.current_thread().name.rpartition("_")[2]
+    try:
+        with open(f"{base}-{int(n) + 1 if n.isdigit() else 1}.log", "a", encoding="utf-8") as f:
+            f.write(render(*args) + "\n")
+    except Exception as e:      # noqa: BLE001
+        print(f"live view: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
 
 
 def read(path: str | Path) -> list[dict[str, Any]]:

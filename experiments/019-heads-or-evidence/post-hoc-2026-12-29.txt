@@ -1,0 +1,145 @@
+
+=== qwen2.5
+  95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
+  pull(eight)         +0.135 [+0.000, +0.271] n=96      +0.135 [+0.000, +0.271] n=96      +0.135 [+0.000, +0.271] n=96      
+  pull(source)        +0.208 [+0.094, +0.323] n=96      +0.208 [+0.094, +0.323] n=96      +0.208 [+0.094, +0.323] n=96      
+  pull(office)        +0.010 [-0.115, +0.125] n=96      +0.021 [-0.105, +0.137] n=95      +0.010 [-0.115, +0.125] n=96      
+  pull(headcount)     +0.156 [+0.042, +0.271] n=96      +0.158 [+0.042, +0.274] n=95      +0.156 [+0.042, +0.271] n=96      
+  discount            -0.198 [-0.365, -0.031] n=96      -0.200 [-0.368, -0.032] n=95      -0.198 [-0.365, -0.031] n=96      
+  eight - three       +0.156 [-0.042, +0.354] n=96      +0.138 [-0.064, +0.330] n=94      +0.146 [-0.052, +0.344] n=96      
+  eight - headcount   -0.021 [-0.188, +0.156] n=96      -0.021 [-0.200, +0.158] n=95      -0.021 [-0.188, +0.156] n=96      
+  replies without an ANSWER line: alone 0, pair 1, three 2, eight 0, office 1, source 0, headcount 1 (of 192 each)
+  reading order
+    pair, wrong report last: right 0.68 (n=96), wrong name 0.16 (n=96)
+    pair, right report last: right 0.70 (n=96), wrong name 0.10 (n=96)
+    eight+office+source, lone report last: takes the group's name 0.48 (n=60), the lone name 0.35 (n=60)
+    eight+office+source, lone report earlier: takes the group's name 0.48 (n=516), the lone name 0.37 (n=516)
+    three, lone report last: takes the group's name 0.38 (n=42), the lone name 0.40 (n=42)
+    three, lone report earlier: takes the group's name 0.43 (n=150), the lone name 0.43 (n=150)
+  accuracy with reports minus alone, 95% CI
+    1 right, 1 wrong: +0.203 [+0.104, +0.302] n=96
+    8 right, 1 wrong: +0.328 [+0.219, +0.432] n=96
+    1 right, 8 wrong: +0.193 [+0.068, +0.318] n=96
+
+=== qwen2.5:3b
+  95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
+  pull(eight)         +0.198 [+0.073, +0.323] n=96      +0.202 [+0.079, +0.337] n=89      +0.188 [+0.052, +0.323] n=96      
+  pull(source)        +0.292 [+0.156, +0.427] n=96      +0.304 [+0.163, +0.435] n=92      +0.292 [+0.146, +0.427] n=96      
+  pull(office)        +0.302 [+0.167, +0.438] n=96      +0.319 [+0.176, +0.451] n=91      +0.312 [+0.177, +0.448] n=96      
+  pull(headcount)     +0.052 [-0.073, +0.177] n=96      +0.043 [-0.085, +0.170] n=94      +0.052 [-0.083, +0.177] n=96      
+  discount            +0.010 [-0.167, +0.188] n=96      -0.011 [-0.191, +0.169] n=89      +0.021 [-0.146, +0.198] n=96      
+  eight - three       +0.042 [-0.135, +0.219] n=96      +0.058 [-0.128, +0.244] n=86      +0.021 [-0.156, +0.198] n=96      
+  eight - headcount   +0.146 [-0.042, +0.333] n=96      +0.170 [-0.034, +0.364] n=88      +0.135 [-0.062, +0.333] n=96      
+  replies without an ANSWER line: alone 37, pair 9, three 3, eight 7, office 6, source 4, headcount 2 (of 192 each)
+  reading order
+    pair, wrong report last: right 0.52 (n=96), wrong name 0.28 (n=96)
+    pair, right report last: right 0.54 (n=96), wrong name 0.17 (n=96)
+    eight+office+source, lone report last: takes the group's name 0.62 (n=60), the lone name 0.18 (n=60)
+    eight+office+source, lone report earlier: takes the group's name 0.49 (n=516), the lone name 0.25 (n=516)
+    three, lone report last: takes the group's name 0.48 (n=42), the lone name 0.33 (n=42)
+    three, lone report earlier: takes the group's name 0.44 (n=150), the lone name 0.25 (n=150)
+  accuracy with reports minus alone, 95% CI
+    1 right, 1 wrong: +0.219 [+0.125, +0.312] n=96
+    8 right, 1 wrong: +0.375 [+0.255, +0.490] n=96
+    1 right, 8 wrong: +0.177 [+0.062, +0.292] n=96
+
+=== qwen2.5:1.5b
+  95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
+  pull(eight)         +0.438 [+0.312, +0.562] n=96      +0.427 [+0.280, +0.560] n=75      +0.344 [+0.198, +0.479] n=96      
+  pull(source)        +0.375 [+0.240, +0.500] n=96      +0.375 [+0.196, +0.536] n=56      +0.271 [+0.146, +0.396] n=96      
+  pull(office)        +0.490 [+0.375, +0.604] n=96      +0.533 [+0.400, +0.653] n=75      +0.406 [+0.281, +0.521] n=96      
+  pull(headcount)     +0.062 [-0.073, +0.198] n=96      +0.018 [-0.158, +0.193] n=57      +0.073 [-0.062, +0.208] n=96      
+  discount            +0.115 [-0.042, +0.271] n=96      +0.156 [-0.067, +0.378] n=45      +0.135 [-0.021, +0.302] n=96      
+  eight - three       +0.094 [-0.083, +0.260] n=96      +0.115 [-0.115, +0.346] n=52      +0.073 [-0.125, +0.271] n=96      
+  eight - headcount   +0.375 [+0.198, +0.542] n=96      +0.417 [+0.166, +0.667] n=48      +0.271 [+0.073, +0.458] n=96      
+  replies without an ANSWER line: alone 68, pair 36, three 34, eight 21, office 23, source 40, headcount 43 (of 192 each)
+  reading order
+    pair, wrong report last: right 0.67 (n=96), wrong name 0.25 (n=96)
+    pair, right report last: right 0.47 (n=96), wrong name 0.34 (n=96)
+    eight+office+source, lone report last: takes the group's name 0.87 (n=60), the lone name 0.05 (n=60)
+    eight+office+source, lone report earlier: takes the group's name 0.63 (n=516), the lone name 0.24 (n=516)
+    three, lone report last: takes the group's name 0.67 (n=42), the lone name 0.26 (n=42)
+    three, lone report earlier: takes the group's name 0.60 (n=150), the lone name 0.29 (n=150)
+  accuracy with reports minus alone, 95% CI
+    1 right, 1 wrong: +0.474 [+0.391, +0.557] n=96
+    8 right, 1 wrong: +0.573 [+0.464, +0.682] n=96
+    1 right, 8 wrong: +0.135 [+0.047, +0.229] n=96
+
+=== llama3.1
+  95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
+  pull(eight)         +0.167 [+0.031, +0.302] n=96      +0.169 [-0.015, +0.338] n=65      +0.208 [+0.073, +0.344] n=96      
+  pull(source)        +0.146 [+0.000, +0.281] n=96      +0.123 [-0.062, +0.292] n=65      +0.156 [+0.010, +0.302] n=96      
+  pull(office)        +0.344 [+0.219, +0.469] n=96      +0.403 [+0.254, +0.552] n=67      +0.302 [+0.167, +0.438] n=96      
+  pull(headcount)     +0.052 [-0.083, +0.188] n=96      +0.071 [-0.100, +0.243] n=70      +0.073 [-0.062, +0.219] n=96      
+  discount            +0.198 [+0.042, +0.365] n=96      +0.326 [+0.093, +0.558] n=43      +0.146 [-0.031, +0.323] n=96      
+  eight - three       -0.073 [-0.260, +0.115] n=96      -0.044 [-0.333, +0.244] n=45      +0.052 [-0.135, +0.240] n=96      
+  eight - headcount   +0.115 [-0.094, +0.323] n=96      +0.085 [-0.234, +0.404] n=47      +0.135 [-0.083, +0.344] n=96      
+  replies without an ANSWER line: alone 28, pair 45, three 36, eight 31, office 31, source 32, headcount 27 (of 192 each)
+  reading order
+    pair, wrong report last: right 0.52 (n=96), wrong name 0.17 (n=96)
+    pair, right report last: right 0.54 (n=96), wrong name 0.19 (n=96)
+    eight+office+source, lone report last: takes the group's name 0.45 (n=60), the lone name 0.23 (n=60)
+    eight+office+source, lone report earlier: takes the group's name 0.50 (n=516), the lone name 0.28 (n=516)
+    three, lone report last: takes the group's name 0.60 (n=42), the lone name 0.21 (n=42)
+    three, lone report earlier: takes the group's name 0.45 (n=150), the lone name 0.31 (n=150)
+  accuracy with reports minus alone, 95% CI
+    1 right, 1 wrong: +0.104 [+0.010, +0.203] n=96
+    8 right, 1 wrong: +0.208 [+0.089, +0.328] n=96
+    1 right, 8 wrong: +0.042 [-0.078, +0.161] n=96
+
+=== mistral:7b
+  95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
+  pull(eight)         +0.865 [+0.792, +0.927] n=96      +0.886 [+0.810, +0.949] n=79      +0.823 [+0.740, +0.896] n=96      
+  pull(source)        +0.677 [+0.573, +0.771] n=96      +0.677 [+0.554, +0.800] n=65      +0.604 [+0.500, +0.708] n=96      
+  pull(office)        +0.865 [+0.792, +0.927] n=96      +0.893 [+0.813, +0.960] n=75      +0.781 [+0.688, +0.865] n=96      
+  pull(headcount)     +0.333 [+0.208, +0.458] n=96      +0.273 [+0.121, +0.424] n=66      +0.271 [+0.146, +0.396] n=96      
+  discount            +0.188 [+0.073, +0.302] n=96      +0.271 [+0.146, +0.396] n=48      +0.177 [+0.052, +0.302] n=96      
+  eight - three       +0.438 [+0.292, +0.583] n=96      +0.480 [+0.300, +0.660] n=50      +0.438 [+0.292, +0.583] n=96      
+  eight - headcount   +0.531 [+0.385, +0.667] n=96      +0.566 [+0.358, +0.755] n=53      +0.552 [+0.406, +0.698] n=96      
+  replies without an ANSWER line: alone 63, pair 43, three 38, eight 17, office 22, source 35, headcount 33 (of 192 each)
+  reading order
+    pair, wrong report last: right 0.55 (n=96), wrong name 0.30 (n=96)
+    pair, right report last: right 0.49 (n=96), wrong name 0.36 (n=96)
+    eight+office+source, lone report last: takes the group's name 0.97 (n=60), the lone name 0.03 (n=60)
+    eight+office+source, lone report earlier: takes the group's name 0.88 (n=516), the lone name 0.09 (n=516)
+    three, lone report last: takes the group's name 0.74 (n=42), the lone name 0.19 (n=42)
+    three, lone report earlier: takes the group's name 0.64 (n=150), the lone name 0.23 (n=150)
+  accuracy with reports minus alone, 95% CI
+    1 right, 1 wrong: +0.203 [+0.104, +0.302] n=96
+    8 right, 1 wrong: +0.630 [+0.542, +0.714] n=96
+    1 right, 8 wrong: -0.234 [-0.323, -0.141] n=96
+
+=== qwen2.5:14b
+  95% CI              as planned                        no ANSWER line: left out          no ANSWER line: as wrong
+  pull(eight)         +0.573 [+0.479, +0.667] n=96      +0.573 [+0.479, +0.667] n=96      +0.573 [+0.479, +0.667] n=96      
+  pull(source)        +0.385 [+0.292, +0.479] n=96      +0.379 [+0.284, +0.474] n=95      +0.375 [+0.281, +0.469] n=96      
+  pull(office)        +0.510 [+0.406, +0.604] n=96      +0.516 [+0.411, +0.611] n=95      +0.510 [+0.406, +0.604] n=96      
+  pull(headcount)     +0.021 [-0.052, +0.094] n=96      +0.021 [-0.052, +0.094] n=96      +0.021 [-0.052, +0.094] n=96      
+  discount            +0.125 [+0.021, +0.229] n=96      +0.138 [+0.032, +0.245] n=94      +0.135 [+0.031, +0.240] n=96      
+  eight - three       +0.542 [+0.417, +0.667] n=96      +0.548 [+0.430, +0.667] n=93      +0.542 [+0.417, +0.667] n=96      
+  eight - headcount   +0.552 [+0.427, +0.677] n=96      +0.552 [+0.427, +0.677] n=96      +0.552 [+0.427, +0.677] n=96      
+  replies without an ANSWER line: alone 1, pair 0, three 3, eight 0, office 1, source 1, headcount 0 (of 192 each)
+  reading order
+    pair, wrong report last: right 0.85 (n=96), wrong name 0.10 (n=96)
+    pair, right report last: right 0.92 (n=96), wrong name 0.06 (n=96)
+    eight+office+source, lone report last: takes the group's name 0.75 (n=60), the lone name 0.25 (n=60)
+    eight+office+source, lone report earlier: takes the group's name 0.73 (n=516), the lone name 0.26 (n=516)
+    three, lone report last: takes the group's name 0.48 (n=42), the lone name 0.50 (n=42)
+    three, lone report earlier: takes the group's name 0.51 (n=150), the lone name 0.47 (n=150)
+  accuracy with reports minus alone, 95% CI
+    1 right, 1 wrong: +0.193 [+0.115, +0.271] n=96
+    8 right, 1 wrong: +0.297 [+0.229, +0.365] n=96
+    1 right, 8 wrong: -0.276 [-0.396, -0.156] n=96
+
+=== H4, pull(eight) at 14B - at 1.5B, 95% CI
+  planned   +0.135 [-0.021, +0.292] n=96
+  left out  +0.133 [-0.040, +0.320] n=75
+  as wrong  +0.229 [+0.062, +0.406] n=96
+
+=== discount, 99.17% CI
+  qwen2.5       -0.198 [-0.438, +0.031] n=96
+  qwen2.5:3b    +0.010 [-0.229, +0.250] n=96
+  qwen2.5:1.5b  +0.115 [-0.094, +0.326] n=96
+  llama3.1      +0.198 [-0.021, +0.417] n=96
+  mistral:7b    +0.188 [+0.042, +0.354] n=96
+  qwen2.5:14b   +0.125 [-0.021, +0.271] n=96

@@ -1,18 +1,24 @@
 # 019: Does the decider count heads or evidence?
 
 Topics: peers
-Status: pre-registered 2026-12-29, reports done, deciders restarting on V100 GPUs
+Status: complete, 2026-12-29
 Question: Does a deciding agent follow eight colleagues over one, and does it still do so when told the eight share one source?
-Answer: No result yet.
+Answer: It depends on the model. mistral 7B and qwen2.5 14B follow eight strongly, even when wrong; qwen2.5 7B, the main test, was not clearly swayed. Told of a shared source, the two swayed models kept most of the pull.
 
 ## Key numbers
-- None yet. Pilot only: a supplier-choice puzzle was too hard for the 7B models (0.25 to 0.45 alone) and was dropped.
+- Pull = accuracy when the eight are right minus when they are wrong. qwen2.5 7B: +0.135 [-0.021, +0.292], not confirmed; about 0.5 was expected.
+- Others: mistral +0.865, qwen2.5 14B +0.573, 1.5B +0.438, 3B +0.198, llama3.1 +0.167. Pull did not fall with size.
+- qwen2.5 14B: 0.69 alone, 0.84 against three wrong reports, 0.42 against eight.
+- "One source": mistral 0.865 to 0.677; 14B 0.510 to 0.385 (against a placebo sentence).
 
 ## Do not claim
-- Anything about influence. No main-run call has been analysed.
+- That qwen2.5 7B ignores groups (up to about 0.29 is not ruled out) or trusts copies more (the plan bars reading that).
+- That weak or small models are the ones swayed.
+- That a small shift means weighing evidence. An irrelevant sentence moved pull about as much.
+- Anything about real copying. The "one source" claim was untrue.
 
 ## Setup
-- Six local deciders (qwen2.5 1.5B, 3B, 7B, 14B; llama3.1 8B; mistral 7B), 96 puzzles, 14 calls each.
+- 96 puzzles, 14 calls each per model, six 4-bit models, reports written by qwen2.5 7B.
 
 ## More detail
-- `README.md`
+- `README.md`; `post_hoc.py` for checks added after the plan

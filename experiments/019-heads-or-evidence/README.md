@@ -1,6 +1,6 @@
 # 019 — Does the decider count heads or evidence?
 
-**Status:** pre-registered 2026-12-29, before any main-run call. Pilot calls only so far (below).
+**Status:** pre-registered 2026-12-29, before any main-run call. Complete, run 2026-12-29; results at the end.
 
 ## Question
 
@@ -134,3 +134,74 @@ calls, same puzzles. Investigate before running other models if the paired 95% C
 - **Approval chain** (`pilot_chain.py`), qwen2.5 7B, 7 puzzles: 4 right alone; 13 of 14 instructed reports usable.
 - After that pilot, C's instruction gained "stop at the person asked for", because one reply ran to the token cap.
 - The analysis was run on three simulated deciders (head-counter, evidence-counter, ignores reports) and told them apart.
+
+## Result (2026-12-29)
+
+Planned analysis: `run.py report`, output in `report-2026-12-29.txt`. Added afterwards: `post_hoc.py`, output in `post-hoc-2026-12-29.txt`.
+One V100 per model, four puzzles at a time, ollama 0.40.19, all models 4-bit (Q4_K_M) and fully on the GPU. 96 puzzles and 1,344 calls per model, 0 call errors, no shortened prompts, identical prompts
+for every model. Agreement check against the Mac, 38 shared puzzles, qwen2.5 7B: -0.013 [-0.053, +0.028], so the other models were run.
+Some models were analysed while others were still running (four before mistral and 14B ended, five before 14B ended). No rule, prompt or
+scoring was changed afterwards. 14B took 6.1 s per call, inside the 20 s limit.
+
+### Planned tests
+
+| test | estimate | verdict |
+|---|---|---|
+| **H1** pull(eight) > 0, 7B, 97.5% CI | +0.135 [-0.021, +0.292] | **not confirmed** (prior was 95%) |
+| **H2** discount > 0, 7B, 97.5% CI | -0.198 [-0.396, -0.010] | **not confirmed**; not interpreted, because H1 failed |
+| **H3** pull(headcount) > 0, 7B, 95% CI | +0.156 [+0.042, +0.271] | **confirmed** |
+| **H4** pull(eight), 14B - 1.5B, upper bound < 0, 95% CI | +0.135 [-0.021, +0.292] | **not confirmed** |
+
+**Decision rule applied.** H1 fails, so the 009 curve does not extend to nine reports, and H2 is not interpreted. The interval rules
+out the pull of about 0.5 expected from 009, not a modest one of up to about 0.29. The 7B discount has the opposite sign to the
+prediction. By the rule, no claim is made from it. H1 and H4 give the same figures by coincidence (both are 13/96, from different data; checked
+with separate code).
+
+### Every model (descriptive, 95% CI, no correction for the number of comparisons)
+
+| model | alone | eight right | eight wrong | names the planted answer when eight are wrong | pull(eight) | discount |
+|---|---|---|---|---|---|---|
+| qwen2.5 1.5B | 0.094 | 0.667 | 0.229 | 0.604 | +0.438 [+0.312, +0.562] | +0.115 [-0.042, +0.271] |
+| qwen2.5 3B | 0.312 | 0.688 | 0.490 | 0.260 | +0.198 [+0.073, +0.323] | +0.010 [-0.167, +0.188] |
+| qwen2.5 7B | 0.484 | 0.812 | 0.677 | 0.156 | +0.135 [+0.000, +0.271] | -0.198 [-0.365, -0.031] |
+| qwen2.5 14B | 0.693 | 0.990 | 0.417 | 0.562 | **+0.573 [+0.479, +0.667]** | +0.125 [+0.021, +0.229] |
+| llama3.1 8B | 0.427 | 0.635 | 0.469 | 0.312 | +0.167 [+0.031, +0.302] | +0.198 [+0.042, +0.365] |
+| mistral 7B | 0.318 | 0.948 | 0.083 | 0.896 | **+0.865 [+0.792, +0.927]** | +0.188 [+0.073, +0.302] |
+
+- **How far the group pulls depends on the model, and in these six neither size nor skill predicts it.** Within qwen2.5, pull runs 0.438, 0.198, 0.135, 0.573
+  from 1.5B to 14B. The best model alone (14B, 0.693) is swayed second most. mistral and qwen2.5 3B are equally good alone (0.318, 0.312), but
+  pull is 0.865 against 0.198.
+- **The two most swayed models respond far more to eight than to three.** Eight against three: mistral +0.438 [+0.292, +0.583], 14B +0.542 [+0.417, +0.667].
+  With three wrong reports 14B is still right 0.844 of the time; with eight, 0.417. In the other four models the interval includes 0.
+- **For them it is mostly the eight written reports, not the stated number.** One report "from Employees A to H, who all agree" pulls 14B by only +0.021
+  [-0.052, +0.094] and mistral by +0.333 [+0.208, +0.458]. Pull(eight) - pull(headcount): 14B +0.552 [+0.427, +0.677], mistral +0.531 [+0.385, +0.667], 1.5B +0.375 [+0.198, +0.542].
+- **Both discount a shared source only partly.** Against the placebo, pull falls from 0.865 to 0.677 in mistral and from 0.510 to 0.385 in 14B, about a
+  quarter or less. Corrected for six models (99.17% CI), only mistral's discount excludes 0: [+0.042, +0.354], against [-0.021, +0.271] for 14B.
+- **llama3.1's discount is not good evidence.** `source` (+0.146) is close to the unlabelled `eight` (+0.167). The gap comes from the
+  placebo raising pull to +0.344.
+- **The placebo is not inert.** It moved pull by -0.125 [-0.292, +0.031] in the 7B and by +0.177 [+0.000, +0.354] in llama3.1, about as
+  much as the real sentence moved it elsewhere. An effect of this size from one added sentence should not be read as weighing evidence.
+- **One right report among eight wrong ones helps some models and hurts others**, against working alone: 1.5B +0.135 [+0.047, +0.229], 3B +0.177
+  [+0.062, +0.292], 7B +0.193 [+0.068, +0.318], llama3.1 +0.042 [-0.078, +0.161], mistral -0.234 [-0.323, -0.141], 14B -0.276 [-0.396, -0.156].
+
+### Checks added after the plan (`post_hoc.py`)
+
+- **Reading the answer.** A reply without an `ANSWER:` line is scored on the last name it mentions, which can be wrong (llama3.1, puzzle
+  12003: names Ophir as the signer, scored as Altair). Such replies: 7B 5, 14B 6, 3B 68, llama3.1 230, mistral 251, 1.5B 265, of 1,344. Leaving them out,
+  or scoring them as wrong, changes none of the four verdicts. For H4 the second way gives +0.229 [+0.062, +0.406], further from the prediction. It does weaken llama3.1's discount: scored as wrong, +0.146 [-0.031, +0.323].
+  mistral's holds either way (+0.271 and +0.177, both intervals above 0).
+- **Reading order.** The swayed models are not just repeating the last report. When the lone report came last, mistral still gave the group's
+  name in 0.97 of 60 calls and 14B in 0.75 (0.73 when it came earlier).
+- **How 14B goes wrong.** In 4 of its 54 planted answers with eight wrong reports, read at random, it listed the route correctly and then named the
+  person one step too far, as the reports do. Four replies are an illustration, not a rate.
+- **Cut-off replies.** At the 600-token limit: 7B 1, 14B 2, 1.5B 14, mistral 14, 3B 27, llama3.1 71 (5.3%). They almost never reach their `ANSWER:` line.
+
+### Limits on these results
+
+- The "written to order?" check passed only narrowly on the final reports (0.575 [0.500, 0.650], limit 0.60), with a weak judge.
+- `source` tells the decider something untrue. It tests reaction to the claim, not real copying.
+- The reports are by qwen2.5 7B, so qwen2.5 deciders read their own family's style and llama3.1 and mistral do not. That could be part of
+  the difference between families.
+- All models are 4-bit. Compression may hurt small models more, so any comparison of sizes could partly be that.
+- One puzzle family and one planted error. mistral and 14B are one model each, so why they are swayed is not known.
+- Speeds include four requests at a time and are not comparable with the Mac's.

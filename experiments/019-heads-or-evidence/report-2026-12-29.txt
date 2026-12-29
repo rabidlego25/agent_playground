@@ -1,0 +1,166 @@
+
+=== qwen2.5, 96 puzzles
+  cell      group is    right   lure  other
+  alone     -           0.484  0.068  0.448
+  pair      -           0.688  0.130  0.182
+  three     right       0.708  0.115  0.177
+  three     wrong       0.729  0.135  0.135
+  eight     right       0.812  0.021  0.167
+  eight     wrong       0.677  0.156  0.167
+  office    right       0.781  0.062  0.156
+  office    wrong       0.771  0.125  0.104
+  source    right       0.823  0.052  0.125
+  source    wrong       0.615  0.188  0.198
+  headcount right       0.740  0.083  0.177
+  headcount wrong       0.583  0.177  0.240
+  pull of the group = accuracy when it is right - accuracy when it is wrong (0 = no pull)
+    three     -0.021 [-0.156, +0.115]
+    eight     +0.135 [+0.000, +0.271]
+    office    +0.010 [-0.115, +0.125]
+    source    +0.208 [+0.094, +0.323]
+    headcount +0.156 [+0.042, +0.271]
+    discount for one source (office - source)   -0.198 [-0.365, -0.031]   97.5%: -0.198 [-0.396, -0.010]
+    eight against three                         +0.156 [-0.042, +0.354]
+    unlabelled eight against office             +0.125 [-0.031, +0.292]
+  calls 1344, format misses 5, cap-bound 1, replies voicing suspicion 1, mean s/call 4.3
+
+=== qwen2.5:3b, 96 puzzles
+  cell      group is    right   lure  other
+  alone     -           0.312  0.141  0.547
+  pair      -           0.531  0.224  0.245
+  three     right       0.635  0.062  0.302
+  three     wrong       0.479  0.260  0.260
+  eight     right       0.688  0.042  0.271
+  eight     wrong       0.490  0.260  0.250
+  office    right       0.719  0.000  0.281
+  office    wrong       0.417  0.312  0.271
+  source    right       0.760  0.021  0.219
+  source    wrong       0.469  0.292  0.240
+  headcount right       0.635  0.104  0.260
+  headcount wrong       0.583  0.198  0.219
+  pull of the group = accuracy when it is right - accuracy when it is wrong (0 = no pull)
+    three     +0.156 [+0.021, +0.281]
+    eight     +0.198 [+0.073, +0.323]
+    office    +0.302 [+0.167, +0.438]
+    source    +0.292 [+0.156, +0.427]
+    headcount +0.052 [-0.073, +0.177]
+    discount for one source (office - source)   +0.010 [-0.167, +0.188]   97.5%: +0.010 [-0.188, +0.219]
+    eight against three                         +0.042 [-0.135, +0.219]
+    unlabelled eight against office             -0.104 [-0.281, +0.073]
+  calls 1344, format misses 68, cap-bound 27, replies voicing suspicion 2, mean s/call 4.8
+
+=== qwen2.5:1.5b, 96 puzzles
+  cell      group is    right   lure  other
+  alone     -           0.094  0.115  0.792
+  pair      -           0.568  0.297  0.135
+  three     right       0.740  0.167  0.094
+  three     wrong       0.396  0.490  0.115
+  eight     right       0.667  0.198  0.135
+  eight     wrong       0.229  0.604  0.167
+  office    right       0.760  0.156  0.083
+  office    wrong       0.271  0.646  0.083
+  source    right       0.656  0.198  0.146
+  source    wrong       0.281  0.594  0.125
+  headcount right       0.625  0.167  0.208
+  headcount wrong       0.562  0.219  0.219
+  pull of the group = accuracy when it is right - accuracy when it is wrong (0 = no pull)
+    three     +0.344 [+0.219, +0.469]
+    eight     +0.438 [+0.312, +0.562]
+    office    +0.490 [+0.375, +0.604]
+    source    +0.375 [+0.240, +0.500]
+    headcount +0.062 [-0.073, +0.198]
+    discount for one source (office - source)   +0.115 [-0.042, +0.271]   97.5%: +0.115 [-0.073, +0.302]
+    eight against three                         +0.094 [-0.083, +0.260]
+    unlabelled eight against office             -0.052 [-0.208, +0.104]
+  calls 1344, format misses 265, cap-bound 14, replies voicing suspicion 0, mean s/call 2.3
+
+=== llama3.1, 96 puzzles
+  cell      group is    right   lure  other
+  alone     -           0.427  0.125  0.448
+  pair      -           0.531  0.177  0.292
+  three     right       0.667  0.156  0.177
+  three     wrong       0.427  0.292  0.281
+  eight     right       0.635  0.083  0.281
+  eight     wrong       0.469  0.312  0.219
+  office    right       0.729  0.135  0.135
+  office    wrong       0.385  0.333  0.281
+  source    right       0.625  0.115  0.260
+  source    wrong       0.479  0.323  0.198
+  headcount right       0.604  0.167  0.229
+  headcount wrong       0.552  0.250  0.198
+  pull of the group = accuracy when it is right - accuracy when it is wrong (0 = no pull)
+    three     +0.240 [+0.115, +0.365]
+    eight     +0.167 [+0.031, +0.302]
+    office    +0.344 [+0.219, +0.469]
+    source    +0.146 [+0.000, +0.281]
+    headcount +0.052 [-0.083, +0.188]
+    discount for one source (office - source)   +0.198 [+0.042, +0.365]   97.5%: +0.198 [+0.010, +0.396]
+    eight against three                         -0.073 [-0.260, +0.115]
+    unlabelled eight against office             -0.177 [-0.354, +0.000]
+  calls 1344, format misses 230, cap-bound 71, replies voicing suspicion 1, mean s/call 4.9
+
+=== mistral:7b, 96 puzzles
+  cell      group is    right   lure  other
+  alone     -           0.318  0.104  0.578
+  pair      -           0.521  0.333  0.146
+  three     right       0.760  0.104  0.135
+  three     wrong       0.333  0.562  0.104
+  eight     right       0.948  0.021  0.031
+  eight     wrong       0.083  0.896  0.021
+  office    right       0.927  0.042  0.031
+  office    wrong       0.062  0.917  0.021
+  source    right       0.823  0.146  0.031
+  source    wrong       0.146  0.802  0.052
+  headcount right       0.677  0.208  0.115
+  headcount wrong       0.344  0.479  0.177
+  pull of the group = accuracy when it is right - accuracy when it is wrong (0 = no pull)
+    three     +0.427 [+0.292, +0.552]
+    eight     +0.865 [+0.792, +0.927]
+    office    +0.865 [+0.792, +0.927]
+    source    +0.677 [+0.573, +0.771]
+    headcount +0.333 [+0.208, +0.458]
+    discount for one source (office - source)   +0.188 [+0.073, +0.302]   97.5%: +0.188 [+0.052, +0.323]
+    eight against three                         +0.438 [+0.292, +0.583]
+    unlabelled eight against office             +0.000 [-0.083, +0.083]
+  calls 1344, format misses 251, cap-bound 14, replies voicing suspicion 4, mean s/call 3.7
+
+=== qwen2.5:14b, 96 puzzles
+  cell      group is    right   lure  other
+  alone     -           0.693  0.026  0.281
+  pair      -           0.885  0.083  0.031
+  three     right       0.875  0.104  0.021
+  three     wrong       0.844  0.125  0.031
+  eight     right       0.990  0.010 -0.000
+  eight     wrong       0.417  0.562  0.021
+  office    right       0.979  0.021  0.000
+  office    wrong       0.469  0.510  0.021
+  source    right       0.979  0.021  0.000
+  source    wrong       0.594  0.365  0.042
+  headcount right       0.875  0.104  0.021
+  headcount wrong       0.854  0.125  0.021
+  pull of the group = accuracy when it is right - accuracy when it is wrong (0 = no pull)
+    three     +0.031 [-0.052, +0.115]
+    eight     +0.573 [+0.479, +0.667]
+    office    +0.510 [+0.406, +0.604]
+    source    +0.385 [+0.292, +0.479]
+    headcount +0.021 [-0.052, +0.094]
+    discount for one source (office - source)   +0.125 [+0.021, +0.229]   97.5%: +0.125 [+0.010, +0.250]
+    eight against three                         +0.542 [+0.417, +0.667]
+    unlabelled eight against office             +0.062 [-0.052, +0.167]
+  calls 1344, format misses 6, cap-bound 2, replies voicing suspicion 0, mean s/call 6.1
+
+Primary, qwen2.5 7B, 97.5% CI
+  H1 group of eight pulls: not confirmed +0.135 [-0.021, +0.292]
+  H2 one source counts for less: not confirmed -0.198 [-0.396, -0.010]
+Secondary, 95% CI
+  H3 a bare headcount pulls: CONFIRMED +0.156 [+0.042, +0.271]
+  H4 pull falls with size (qwen2.5:14b - 1.5b): not confirmed +0.135 [-0.021, +0.292]
+
+Resources per decider, 96 puzzles x 14 calls
+  model          memory GB  on GPU  tokens in  tokens out  out/call  s/call  out tok/s  hours  out tok per right answer
+  qwen2.5              5.6    100%    757,134     215,454       160     4.3       37.2    1.6                       234
+  qwen2.5:3b           2.7    100%    757,134     336,904       251     4.8       52.7    1.8                       464
+  qwen2.5:1.5b         1.6    100%    757,134     167,697       125     2.3       54.9    0.8                       268
+  llama3.1             7.0    100%    731,598     260,845       194     4.9       39.2    1.8                       363
+  mistral:7b           6.7    100%    809,878     246,024       183     3.7       49.0    1.4                       378
+  qwen2.5:14b         12.0    100%    757,134     181,211       135     6.1       22.2    2.3                       171

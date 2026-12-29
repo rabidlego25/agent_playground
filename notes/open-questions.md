@@ -165,6 +165,16 @@ Open:
   not a solver, such as extracting fields from files?
 - **[018 opens]** Agreement with a much weaker model was a worse check than a second sample of the
   same model. Is that still true when the second model is equally strong?
+- **[019]** Does a decider count heads or weigh evidence? **2026-12-29:** it depends on the model. Pull of eight against one was
+  +0.865 for mistral 7B, +0.573 for qwen2.5 14B and +0.135 [-0.021, +0.292] for qwen2.5 7B, where about 0.5 was expected from 009.
+  Told of a shared source, mistral and 14B kept about three quarters of the pull.
+- **[019 opens]** qwen2.5 14B is right 0.84 of the time against three wrong reports and 0.42 against eight. Where between three and eight
+  does it give way, and is it the number of reports or the amount of text? One report repeated eight times would help separate them.
+- **[019 opens]** Why does mistral follow a group so much more than qwen2.5 3B, which is equally good alone (0.32, 0.31)? The reports were
+  written by qwen2.5, so style is one candidate. Reports written by mistral would test it.
+- **[019 opens]** An irrelevant sentence (a shared office) moved pull about as much as the shared-source one. How large is the spread over
+  several irrelevant sentences? Any prompt-wording effect smaller than that is not evidence of reasoning.
+- **[019 opens]** Rerun with a limit above 600 output tokens: 5.3% of llama3.1's replies were cut off. All models, from the first puzzle.
 - How does `/compact` compare with a written handoff on our own sessions? See
   [`2026-12-28-compaction-and-claude.md`](2026-12-28-compaction-and-claude.md).
 - **[010 opens]** Agreement predicts correctness because wrong answers are diverse and right

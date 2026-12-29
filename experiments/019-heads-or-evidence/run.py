@@ -12,10 +12,16 @@ Usage:  uv run --with numpy experiments/019-heads-or-evidence/run.py <command>
 from __future__ import annotations
 
 import json
+import os
 import random
+import re
+import subprocess
 import sys
+import textwrap
+import threading
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +30,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from chain import END, NOTE, REPORT, ROUTE_NOTE, SOLVE, check_report, make      # noqa: E402
 from lib.models import OLLAMA_URL, Ollama                           # noqa: E402
-from lib.trace import Episode, TraceWriter, read                    # noqa: E402
+from lib.trace import Episode, TraceWriter, live, read              # noqa: E402
 
 RUNS = HERE / "runs"
 N, SEED0, SPARE = 96, 12000, 48                 # 32 puzzles at each of depths 3, 4, 5
@@ -232,31 +238,75 @@ def tag(model: str) -> str:
     return "decide-v3-" + model.replace(":", "-")
 
 
+def gpu_name() -> str | None:
+    """GPU model for the trace, e.g. "Tesla V100-SXM2-32GB". Never the host name: the repo is public."""
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+                             capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    names = sorted(set(out.stdout.split("\n")) - {""}) if out.returncode == 0 else []
+    return ", ".join(names) or None
+
+
+def show(p, model: str, j: int, job: dict, c, answer: str) -> str:
+    """One call as a conversation, for the live view. Says nothing about who is right: no early look at results."""
+    head = f"\n{'=' * 100}\nPUZZLE {p.seed}  {p.question}\n{'=' * 100}\n" if j == 0 else ""
+    out = [f"{head}\n--- {time.strftime('%H:%M:%S')}  puzzle {p.seed}, call {j + 1} of 14: {job['cell']}  "
+           f"({c.latency_ms / 1000:.1f} s, {c.tokens_out} tokens)"]
+    if m := re.search(r"Treat every employee as an equal\. (.+)", job["prompt"]):
+        out.append(textwrap.fill(f"[{model} is told: {m.group(1)}]", 100, initial_indent="  ", subsequent_indent="  "))
+    parts = re.split(r"^Report from (Employees? [^:\n]+):\n", job["prompt"].split("\n\nYou make the final")[0], flags=re.M)
+    for who, text in zip(parts[1::2], parts[2::2]):
+        said = " ".join(re.split(r"\**ANSWER", text)[0].split())
+        out.append(f"  {who.split(',')[0]:<20} says {p.parse(text)[0]:<10} {textwrap.shorten(said, 90, placeholder=' ...')}")
+    out.append(f"  >> {model} decides: {answer}")
+    out += [textwrap.fill(ln, 100, initial_indent="     | ", subsequent_indent="     | ")
+            for ln in c.text.strip().splitlines() if ln.strip()]
+    return "\n".join(out)
+
+
 def decide(model: str, limit: int | None = None, stem: str | None = None) -> None:
+    """DECIDE_WORKERS puzzles at a time (default 1); each puzzle's 14 calls stay in order, with the same seeds."""
     be, stem = Ollama(model, num_ctx=NUM_CTX), stem or tag(model)
+    workers, gpu, stop = int(os.environ.get("DECIDE_WORKERS", "1")), gpu_name(), threading.Event()
     path = RUNS / f"{stem}.jsonl"
     done = {e["seed"] for e in read(path)} if path.exists() else set()
     todo, t0 = [r for r in usable()[:limit] if r["seed"] not in done], time.time()
-    with TraceWriter(stem, RUNS) as tw:
-        for i, r in enumerate(todo, 1):
-            p = make(r["seed"])
-            ep = Episode(f"approval-{p.depth}-{p.seed}", p.seed, {
-                "experiment": "019", "arm": model, "model": f"ollama:{model}", "writer": f"ollama:{WRITER}", "temperature": TEMP,
-                "max_tokens": MAX_DECIDE, "num_ctx": NUM_CTX, "depth": p.depth})
-            for j, job in enumerate(jobs(r)):
-                cs = p.seed * 1000 + j
-                c = call(be, job["prompt"], cs, MAX_DECIDE)
-                a, ok = p.parse(c.text)
-                ep.step(state_before=job["prompt"], action=c.text, tokens_in=c.tokens_in, tokens_out=c.tokens_out,
-                        latency_ms=c.latency_ms, meta={"cell": job["cell"], "side": job["side"], "pos": job["pos"],
-                                                       "parsed": a, "format_ok": ok, "correct": a == p.gold,
-                                                       "lure": a == p.lure, "call_seed": cs,
-                                                       "cap_bound": c.tokens_out >= MAX_DECIDE})
-            ep.env["loaded"] = loaded(model)
-            tw.write(ep.finish())
-            if i % 8 == 0 or i == len(todo):
-                m = (time.time() - t0) / 60
-                print(f"{model}: {i}/{len(todo)} puzzles, {m:.0f} min, about {m / i * (len(todo) - i):.0f} left", flush=True)
+
+    def puzzle(r: dict) -> Episode | None:
+        p = make(r["seed"])
+        ep = Episode(f"approval-{p.depth}-{p.seed}", p.seed, {
+            "experiment": "019", "arm": model, "model": f"ollama:{model}", "writer": f"ollama:{WRITER}", "temperature": TEMP,
+            "max_tokens": MAX_DECIDE, "num_ctx": NUM_CTX, "depth": p.depth, "workers": workers, "gpu": gpu})
+        for j, job in enumerate(jobs(r)):
+            if stop.is_set():                           # another puzzle failed; this one reruns whole
+                return None
+            cs = p.seed * 1000 + j
+            c = call(be, job["prompt"], cs, MAX_DECIDE)
+            a, ok = p.parse(c.text)
+            ep.step(state_before=job["prompt"], action=c.text, tokens_in=c.tokens_in, tokens_out=c.tokens_out,
+                    latency_ms=c.latency_ms, meta={"cell": job["cell"], "side": job["side"], "pos": job["pos"],
+                                                   "parsed": a, "format_ok": ok, "correct": a == p.gold,
+                                                   "lure": a == p.lure, "call_seed": cs,
+                                                   "cap_bound": c.tokens_out >= MAX_DECIDE})
+            live(show, p, model, j, job, c, a)
+        ep.env["loaded"] = loaded(model)
+        return ep.finish()
+
+    with TraceWriter(stem, RUNS) as tw, ThreadPoolExecutor(workers) as pool:
+        futures = [pool.submit(puzzle, r) for r in todo]
+        try:
+            for i, f in enumerate(as_completed(futures), 1):
+                tw.write(f.result())                    # main thread only, so lines never interleave
+                if i % 8 == 0 or i == len(todo):
+                    m = (time.time() - t0) / 60
+                    print(f"{model}: {i}/{len(todo)} puzzles, {m:.0f} min, about {m / i * (len(todo) - i):.0f} left",
+                          flush=True)
+        except BaseException:                           # first error: start nothing more, then stop
+            stop.set()
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
 
 
 # ------------------------------------------------------------------ analysis
