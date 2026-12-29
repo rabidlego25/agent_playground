@@ -96,6 +96,15 @@ named the wrong person. `run.py repair` replaces those 60 with new draws in `run
 0.525 [0.433, 0.608], 60 pairs) and is repeated on the repaired ones. That judge picks X 83 times in 120, so it is a
 weak detector. Hypotheses, cells and thresholds are unchanged.
 
+**Second amendment, 2026-12-29, after 23 of 96 puzzles of qwen2.5 7B on the v2 reports.** Many reports, on both
+sides, contained invented steps: only 398 of 768 right and 348 of 768 wrong ones passed a strict check that every
+step is on the real route, in order, and ends at the reported name. Without that, `source` against `office` cannot
+be read as weighing evidence. The run was stopped. It was found by reading the replies to one puzzle (12020); no pull was
+computed. Sound reports are kept; the rest are rewritten with a private note that also states the route (sound on 34 of
+36 test draws on the six hardest puzzles, against 4 of 36 without it). Deciders restart from the first puzzle on
+`reports-v3.jsonl` and write `decide-v3-*.jsonl`. `decide-qwen2.5.jsonl` holds the stopped run and is not analysed.
+Side effect: a sound wrong report now errs only in its count. Hypotheses, cells and thresholds are unchanged.
+
 ## Decision rule, stated now
 
 - **H1 and H2 pass:** C weighs shared origin to some degree. pull(source) says how much is left.

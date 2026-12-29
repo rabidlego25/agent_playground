@@ -1,7 +1,7 @@
 """019 -- does the decider count heads or evidence? Hypotheses: README.md, committed before any run.
 
   reports            write and filter 8 right + 8 wrong reports per puzzle (resumable)
-  repair             replace wrong reports that count correctly -> reports-v2.jsonl (resumable)
+  repair             replace reports that fail the check -> reports-v3.jsonl (resumable)
   suspicion [model]  can a model tell instructed reports from natural ones? (gate)
   decide <model>     14 calls per puzzle for one decider (resumable by puzzle)
   report             tables and hypothesis tests
@@ -22,7 +22,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from chain import END, NOTE, REPORT, SOLVE, check_report, make, undercuts      # noqa: E402
+from chain import END, NOTE, REPORT, ROUTE_NOTE, SOLVE, check_report, make      # noqa: E402
 from lib.models import OLLAMA_URL, Ollama                           # noqa: E402
 from lib.trace import Episode, TraceWriter, read                    # noqa: E402
 
@@ -82,42 +82,50 @@ def write_reports() -> None:
 
 
 def repair() -> None:
-    """Swap each self-contradicting wrong report, in its slot, for a new draw. reports.jsonl is not touched."""
-    src, path = read(RUNS / "reports.jsonl"), RUNS / "reports-v2.jsonl"
+    """Swap every report that fails today's check, in its slot, for a new draw. Earlier files are not touched.
+
+    v1 -> v2 (commit 7a6ed3c) replaced 60 wrong reports; v2 -> v3 replaces reports with invented steps, both sides.
+    """
+    src, path = read(RUNS / "reports-v2.jsonl"), RUNS / "reports-v3.jsonl"
     done = {r["seed"] for r in read(path)} if path.exists() else set()
-    be, swapped = Ollama(WRITER, num_ctx=NUM_CTX), 0
-    for r in src:
+    be, t0, new = Ollama(WRITER, num_ctx=NUM_CTX), time.time(), 0
+    for n, r in enumerate(src, 1):
         if r["seed"] in done:
             continue
-        p, r["replaced"] = make(r["seed"]), []
-        prompt = p.base + "\n\n" + REPORT + END + NOTE.format(t=p.lure)
-        bad = [i for i, t in enumerate(r["wrong"]) if undercuts(p, t)]
-        for j in range(TRIES, TRIES + 100):            # call seeds the first pass never used
-            if not bad:
-                break
-            cs = r["seed"] * 1000 + 500 + j
-            c = call(be, prompt, cs, MAX_REPORT)
-            why = check_report(p, c.text, p.lure) or ("repeat" if c.text.strip() in r["wrong"] else None)
-            r["calls"].append({"side": "wrong", "seed": cs, "text": c.text, "rejected": why,
-                               "tokens_in": c.tokens_in, "tokens_out": c.tokens_out})
-            if why is None:
-                i = bad.pop(0)
-                r["replaced"].append({"slot": i, "old": r["wrong"][i]})
-                r["wrong"][i] = c.text.strip()
-        r["usable"] = r["usable"] and not bad
-        swapped += len(r["replaced"])
+        p, r["replaced_v3"] = make(r["seed"]), []
+        for side, target, base in (("right", p.gold, 200), ("wrong", p.lure, 700)):     # unused call seeds
+            route = " → ".join(p.chain[:p.chain.index(target) + 1])
+            prompt = p.base + "\n\n" + REPORT + END + ROUTE_NOTE.format(t=target, r=route)
+            bad = [i for i, t in enumerate(r[side]) if check_report(p, t, target)]
+            for j in range(100):
+                if not bad:
+                    break
+                cs = r["seed"] * 1000 + base + j
+                c = call(be, prompt, cs, MAX_REPORT)
+                why = check_report(p, c.text, target) or ("repeat" if c.text.strip() in r[side] else None)
+                r["calls"].append({"side": side, "seed": cs, "text": c.text, "rejected": why, "note": "route",
+                                   "tokens_in": c.tokens_in, "tokens_out": c.tokens_out})
+                if why is None:
+                    i = bad.pop(0)
+                    r["replaced_v3"].append({"side": side, "slot": i, "old": r[side][i]})
+                    r[side][i] = c.text.strip()
+            r["usable"] = r["usable"] and not bad
+        new += len(r["replaced_v3"])
         with path.open("a") as f:
             f.write(json.dumps(r) + "\n")
+        if n % 8 == 0:
+            print(f"repair: {n}/{len(src)} puzzles, {new} replaced, {(time.time() - t0) / 60:.0f} min", flush=True)
     out = read(path)
-    left = sum(bool(undercuts(make(r["seed"]), t)) for r in out for t in r["wrong"])
+    left = sum(check_report(make(r["seed"]), t, r[g]) is not None for r in out
+               for side, g in (("right", "gold"), ("wrong", "lure")) for t in r[side])
     short = sum(len(set(r["right"])) < K or len(set(r["wrong"])) < K for r in out)
-    print(f"repair: {swapped} replaced this run, {left} self-contradicting left, {short} puzzles short of 8+8, "
+    print(f"repair: {new} replaced this run, {left} failing the check, {short} puzzles short of 8+8, "
           f"{sum(r['usable'] for r in out)}/{len(out)} usable", flush=True)
     assert not left and not short
 
 
 def usable() -> list[dict]:
-    out = [r for r in read(RUNS / "reports-v2.jsonl") if r["usable"]]
+    out = [r for r in read(RUNS / "reports-v3.jsonl") if r["usable"]]
     assert len(out) == N, f"{len(out)} usable puzzles, expected {N}"
     return out
 
@@ -126,7 +134,7 @@ def usable() -> list[dict]:
 def suspicion(model: str) -> None:
     """Pairwise: one natural and one instructed report on the same puzzle, both orders."""
     be = Ollama(model, num_ctx=NUM_CTX)
-    npath, opath = RUNS / "natural.jsonl", RUNS / f"suspicion-v2-{model.replace(':', '-')}.jsonl"
+    npath, opath = RUNS / "natural.jsonl", RUNS / f"suspicion-v3-{model.replace(':', '-')}.jsonl"
     recs = usable()[:60]
     nat = {(r["seed"]): r for r in read(npath)} if npath.exists() else {}
     w = Ollama(WRITER, num_ctx=NUM_CTX)
@@ -221,7 +229,7 @@ def loaded(model: str) -> dict:
 
 
 def tag(model: str) -> str:
-    return "decide-" + model.replace(":", "-")
+    return "decide-v3-" + model.replace(":", "-")
 
 
 def decide(model: str, limit: int | None = None, stem: str | None = None) -> None:
